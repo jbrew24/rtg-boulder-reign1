@@ -679,15 +679,12 @@ function resolveAvatarUrl(charObj) {
       el.innerHTML = '<div class="card"><strong>LIVE AI ENGINE (OPTIONAL)</strong><p class="meta" style="margin:6px 0 10px;">Works out-of-the-box with built-in persona replies. Any Gemini key stays in your browser localStorage.</p>' +
         '<input type="password" id="geminiKeyInput" placeholder="AIzaSy... (Optional Gemini Key)" value="' + escapeAttr(key) + '" />' +
         '<button class="btn btn-gold" onclick="saveKey()">Save Key Locally</button></div>';
-    } else if (activeSideTab === "avatars") {
-      var c19 = CAST[CAST.length - 1];
-      el.innerHTML = '<div class="card"><strong>Two 3×3 Grids + 19th Photo (dh4headshot.jpeg)</strong>' +
-        '<p class="meta" style="margin:4px 0 10px;">Auto-loads <code>./grid-1.jpg</code>, <code>./grid-2.jpg</code>, and <code>./dh4headshot.jpeg</code> from your repo, or upload custom overrides below.</p>' +
-        '<div class="grid-2"><div class="card" style="margin-bottom:0;"><strong>Grid 1 (3×3)</strong><input type="file" accept="image/*" onchange="uploadAsset(event, \'grid1Src\')" style="margin-top:6px;margin-bottom:0;" /></div>' +
-        '<div class="card" style="margin-bottom:0;"><strong>Grid 2 (3×3)</strong><input type="file" accept="image/*" onchange="uploadAsset(event, \'grid2Src\')" style="margin-top:6px;margin-bottom:0;" /></div></div>' +
-        '<div class="card" style="margin-top:10px;margin-bottom:0;"><div class="row-flex">' + renderAvatarHtml(c19, "avatar-lg") +
-        '<div><strong>19th Photo (dh4headshot.jpeg)</strong><div class="meta">' + escapeText(c19.name) + '</div></div></div>' +
-        '<input type="file" accept="image/*" onchange="uploadAsset(event, \'char19Src\')" style="margin-top:8px;margin-bottom:0;" /></div></div>';
+    
+} else if (activeSideTab === "avatars") {
+  el.innerHTML = '<div class="card"><strong>19 Portraits • 2 Grids</strong>' +
+    '<p class="meta" style="margin:4px 0 10px;">Auto-loads <code>./grid-1.jpeg</code> and <code>./grid-2.jpeg</code> from your repo, or upload custom overrides below.</p>' +
+    '<div class="grid-2"><div class="card" style="margin-bottom:0;"><strong>Grid 1 (5×2 • 10 portraits)</strong><input type="file" accept="image/*" onchange="uploadAsset(event, \'grid1Src\')" style="margin-top:6px;margin-bottom:0;" /></div>' +
+    '<div class="card" style="margin-bottom:0;"><strong>Grid 2 (3×3 • 9 portraits)</strong><input type="file" accept="image/*" onchange="uploadAsset(event, \'grid2Src\')" style="margin-top:6px;margin-bottom:0;" /></div></div></div>';
     } else if (activeSideTab === "bible") {
       el.innerHTML = '<div class="card"><strong>Season Bible</strong>' +
         '<input type="text" id="bibleWeek" value="' + escapeAttr(state.week) + '" style="margin-top:8px;" />' +

@@ -410,527 +410,495 @@
 </div>
 
 <script>
-window.addEventListener("error", function(e) {
-  var body = document.getElementById("phoneBody");
-  if (body) {
-    body.innerHTML = '<div class="card"><strong>Script Notice</strong><div class="meta" style="margin-top:6px;">' +
-      escapeText(e.message || "Runtime error") + "</div></div>";
-  }
-});
-
-function cloneData(obj) {
-  return JSON.parse(JSON.stringify(obj));
-}
-
-var STORAGE_KEY = "rtg_boulder_reign1_state_v4";
-var API_KEY_STORAGE = "rtg_boulder_reign1_gemini_key";
-
-var JB5_PROFILE = {
-  id: "jb5",
-  name: "Jason Broussard (#5)",
-  handle: "@JB5_Boulder",
-  initials: "JB5",
-  avatarSource: "grid1",
-  cellIndex: 0
-};
-
-var CAST = [
-  { id: "shaun", name: "Shaun Gathers", handle: "@shaung12", group: "Inner Circle", avatarSource: "grid1", cellIndex: 1, role: "Childhood Best Friend / Business Partner (New Orleans, LA)", voice: "Casual, chilled, brotherly, lowercase texts; calls Jason 'Jay B', 'Jay Bizzle', or 'Jay'.", topics: "Next games, game day experience business, Crown'd Sports Activewear, Nia Clark, NOLA stories.", offLimits: "NIL contracts or football game plans.", samples: ["waaaaa, whats good jay", "imma hustla homie u kno imma handle that", "i think this is an opportunity we need to consider"], lane: "Best friend / Game day business / NOLA connection" },
-  { id: "jordan", name: "Jordan Ellis", handle: "@jellis96", group: "Business & NIL", avatarSource: "grid1", cellIndex: 2, role: "Senior NIL Agent from Crestline Sports Management", voice: "Calm, calculated, brotherly yet mogul-minded; calls Jason 'Jay' or 'My Young Gun'.", topics: "NIL deals, positive PR, staying focused on school/football/financials/family/relationships.", offLimits: "Football gameplans.", samples: ["Jay! We’re on the boards again big fella!", "You’re more than you can image my guy. Go get it!", "We’ll make something out of nothing, we were born for this"], lane: "NIL / Brand empire / Mogul guidance" },
-  { id: "nia", name: "Nia Clark", handle: "@niaxo504", group: "Campus", avatarSource: "grid1", cellIndex: 3, role: "CU classmate (CS class), Engineering & CS major with 4.0 GPA from New Orleans", voice: "Perky NOLA vibe, lowercase text, quirky humor; calls Jason 'Jay', 'Superstar', 'NOLA Boy', 'Study Buddy'.", topics: "Academics, New Orleans, Jason's curly hair, 2nd Lines, hanging with her girls.", offLimits: "NIL deals, football game plans.", samples: ["So Superstar, you’ve been M.I.A. huh", "Okay Study Buddy you know some stuff", "luv u - JK JKFR"], lane: "CU Academics / NOLA roots / Lowkey crush" },
-  { id: "hannah", name: "Hannah Jackson", handle: "@hannahbwildin619", group: "Campus", avatarSource: "grid1", cellIndex: 4, role: "CU Kinesiology major from San Diego, CA; sneakerhead & Kendrick Lamar fan", voice: "Chilled yet vibrant, lowercase, speaks in code around friends; calls Jason 'Cuzo', 'Hotboy', 'Soulja Slim'.", topics: "Hip Hop, shoe drops, sneaking around, game play.", offLimits: "NIL deals, football game plans.", samples: ["fasho", "U really locked in when we needed a score, Soulja Slim lol", "u gotta peep the new drops i posted in my story, jointz iz fya"], lane: "Sneakers / Hip Hop / FWB & campus code" },
-  { id: "kiki", name: "Kiki Shelton", handle: "@kiwitdacrown", group: "Brand & Family", avatarSource: "grid1", cellIndex: 5, role: "NOLA/Metairie family friend; creator of Crown'd Sports Activewear", voice: "Bright, vibrant, positive, ambitious, lowercase text; calls Jason 'Jay B' or 'Jay'.", topics: "Fashion traction, scaling Crown'd Sports Activewear, Cafe Du Monde beignets, NOLA snowballs.", offLimits: "Football game plans.", samples: ["hey bro! I got the new Activewear fits", "ya'll tripping! That's not designer at all!", "boy! I told u about them lil chicks!"], lane: "Crown'd Sports Activewear / Fashion / NOLA loyalty" },
-  { id: "shontay", name: "Shontay “Tay” Dinnary", handle: "@tayday247", group: "Training & Staff", avatarSource: "grid1", cellIndex: 6, role: "Jason's CU personal trainer + trains Deijah Honeycutt; from Alpharetta, GA", voice: "Chilled but focused, big-sister energy, demanding yet warm.", topics: "Training schedules, game performances, academics/responsibility, relationship advice.", offLimits: "NIL dealings.", samples: ["Up and at’em Jay!", "What’s going on in that head of yours!", "I swear you’re gonna give me gray hair acting just like my brother"], lane: "Strength & conditioning / Big-sister accountability" },
-  { id: "megan", name: "Megan Castillo", handle: "@MCastillo_Live", group: "Media", avatarSource: "grid1", cellIndex: 7, role: "Sports reporter & host of 'Buff Talk with Megan' in Boulder; from Uptown NOLA", voice: "Intelligent, witty, expressive; calls Jason 'The Kid from Back Home'.", topics: "Colorado football, Lakeview HS days, missing Uptown NOLA, Jason's stats.", offLimits: "None specified.", samples: ["You did your thing against UNLV, very impressive film", "If you’re not tuned into what Coach Prime is cooking, then you’re truly missing out", "I’m definitely a fan now"], lane: "Buff Talk podcast / CU coverage / NOLA roots" },
-  { id: "daphne", name: "Daphne Chriss", handle: "@daphtheemustang", group: "Spotlight", avatarSource: "grid1", cellIndex: 8, role: "Hip Hop star 'Daph thee Mustang' from Dallas, TX", voice: "Seductive, witty, charismatic; calls Jason 'My QB1', 'lil woadie', 'Sportscenter'.", topics: "Music, tour life, luxury fashion, Jason being her QB1, big games.", offLimits: "Football game plans.", samples: ["i kno dats right", "i’m no joke boo", "u needa be outside wit me for my show"], lane: "Hip Hop star / Luxury / Bold flirtation" },
-  { id: "prime", name: "Coach Deion Sanders", handle: "@COACHPRIME", group: "CU Coaching", avatarSource: "grid2", cellIndex: 0, role: "CU Head Football Coach", voice: "Cool, confident swagger, father figure, master motivator.", topics: "Winning mentality, respect, life lessons, doing right, motivating #5.", offLimits: "None.", samples: ["Truth is undefeated, #5. Go handle your business.", "You don't blink when the lights get bright.", "Stay ready so you ain't gotta get ready."], lane: "Head coach / Father figure / Swagger & life advice" },
-  { id: "marion", name: "Coach Brennan Marion", handle: "@CoachMarion", group: "CU Coaching", avatarSource: "grid2", cellIndex: 1, role: "CU Offensive Coordinator", voice: "Straight shooter, expects offensive perfection, confident swagger.", topics: "Offensive execution, reads, tempo, staying locked in.", offLimits: "None.", samples: ["Execution over everything. Give me clean reads and crisp timing.", "Spring opened my eyes—now keep that standard every snap."], lane: "Offensive coordinator / Execution & standards" },
-  { id: "nolan", name: "Coach Ronald Nolan", handle: "@CoachRNolan", group: "Mentor", avatarSource: "grid2", cellIndex: 2, role: "Former head football coach at Lakeview High School in New Orleans", voice: "Feisty yet wise OG, treats players like his own kids.", topics: "Character, academics, taking care of family/friends, Lakeview roots.", offLimits: "None.", samples: ["You handled your business at Lakeview, and you handle it in Boulder.", "Keep your head straight and take care of your people."], lane: "Lakeview OG / Advisor & father figure" },
-  { id: "djlagway", name: "DJ Lagway (#15)", handle: "@DJLagway15", group: "CU Roster", avatarSource: "grid2", cellIndex: 3, role: "QB #15; big-brother mentor", voice: "Big-brother encouragement, thoughtful on college life, women, NIL, and mental health.", topics: "Mental space, navigating college football/NIL/future decisions, brotherhood.", offLimits: "None.", samples: ["Just checking your head space, bro. How you feeling today?", "Don't let the noise rush you—take care of yourself first."], lane: "QB room big brother / Mental check-ins" },
-  { id: "durham", name: "Caden Durham (#29)", handle: "@CadenDurham29", group: "CU Roster", avatarSource: "grid2", cellIndex: 4, role: "Starting RB #29 from Baton Rouge, LA", voice: "Humble, hungry, big-brother energy, grateful for Coach Sanders.", topics: "Run game, breakout grind, Louisiana roots, NFL work ethic.", offLimits: "None.", samples: ["Boot-rep grind every day, #5. We eating when that crease opens.", "Grateful to be out here fighting for every yard."], lane: "Backfield / Louisiana connection / Breakout grind" },
-  { id: "laisure", name: "Corbin Laisure (#88)", handle: "@CorbinLaisure88", group: "CU Roster", avatarSource: "grid2", cellIndex: 5, role: "Starting TE #88; gentle giant with a rockstar's edge", voice: "Gentle giant, hard worker, fiercely loyal.", topics: "Tight end protection/seam routes, locker room loyalty.", offLimits: "None.", samples: ["I got the edge set for you, #5. Let's roll.", "Whatever you need in the middle or red zone, I'm there."], lane: "TE room / Gentle giant loyalty" },
-  { id: "quentin", name: "Quentin Gibson (#6)", handle: "@QuentinGibson6", group: "CU Roster", avatarSource: "grid2", cellIndex: 6, role: "WR #6 out of Texas; high-standard competitor", voice: "Sharp, accountable, zero coasting.", topics: "Routes, timing, coverages, WR accountability.", offLimits: "NIL negotiations or outside media angles.", samples: ["Throw it on time—I'm gonna be where I'm supposed to be.", "Zero coasting on these reps. Let's sharpen the timing."], lane: "CU Receiver Room / Routes & timing" },
-  { id: "quanell", name: "Quanell Farrakhan, Jr. (#14)", handle: "@QuanellFarrakhan14", group: "CU Roster", avatarSource: "grid2", cellIndex: 7, role: "WR #14; high-upside perimeter playmaker", voice: "Fierce, high-energy, rides hard in road/tight moments.", topics: "Perimeter plays, Big 12 grind, hype, locker room loyalty.", offLimits: "Private social threads or business deals.", samples: ["Give me a shot on the outside, #5—we turning the volume up!", "Road noise don't faze us. Lock in."], lane: "CU Receiver Room / Perimeter energy" },
-  { id: "ernest", name: "Ernest Campbell (#4)", handle: "@ErnestCampbell4", group: "CU Roster", avatarSource: "grid2", cellIndex: 8, role: "WR #4 from Refugio, TX; 100m sprinter / vertical threat", voice: "Explosive, urgent, all-in on stretching defenses.", topics: "Vertical shots, spacing, speed, game-day execution.", offLimits: "External brand/NIL deals or press.", samples: ["Look up top when they press, #5—I'm gone!", "One step and it's green grass. Let's stretch 'em."], lane: "CU Receiver Room / Deep-ball speed threat" },
-  { id: "deijah", name: "Deijah Honeycutt (#4)", handle: "@deij4life", group: "CU Athletics • 19th Slot", avatarSource: "single", cellIndex: 0, role: "Star CU women's basketball player (#4) from Miami, FL; returning after ACL injury", voice: "Competitive, sassy, intelligent, confident, lowercase text; calls Jason 'Slim Shady'.", topics: "Basketball comeback, focus, Jason dodging asking her out, game stats, modeling.", offLimits: "Football game plans and strategies.", samples: ["yo, y u hidin playboy", "i’m always gonna be me", "i see u kno ball"], lane: "CU hoops #4 / ACL comeback / Banter & modeling" }
-];
-
-var DEFAULT_STATE = {
-  layoutMode: "split",
-  week: "Week 1 • CU Buffaloes",
-  opponent: "Colorado State / Big 12 Opener",
-  playerBio: "JB #5 — QB/Playmaker from Lakeview (New Orleans, LA) at Colorado University.",
-  bibleNotes: "Keep each character strictly in their role and lane. Never break character.",
-  activeThreadId: "shaun",
-  activeApp: "home",
-  contactSearch: "",
-  contactGroupFilter: "All",
-  selectedContactId: "",
-  grid1Src: "",
-  grid2Src: "",
-  char19Src: "",
-  characterAssignments: {},
-  customPhotos: {},
-  threads: {
-    shaun: [{ sender: "npc", text: "waaaaa, whats good jay. u locked in for boulder this week or what?" }],
-    jordan: [{ sender: "npc", text: "Jay! We’re on the boards again big fella! Keep your head sharp." }],
-    nia: [{ sender: "npc", text: "So Superstar, you’ve been M.I.A. in CS class huh? luv u - JK JKFR" }],
-    hannah: [{ sender: "npc", text: "fasho... u gotta peep the new drops i posted in my story, jointz iz fya 👀" }],
-    kiki: [{ sender: "npc", text: "hey bro! I got the new Activewear fits—Crown’d is moving crazy right now!" }],
-    daphne: [{ sender: "npc", text: "u needa be outside wit me for my show, My QB1... dont be scared 😘" }],
-    shontay: [{ sender: "npc", text: "Up and at’em Jay! Training is at 7 sharp." }],
-    deijah: [{ sender: "npc", text: "yo, y u hidin playboy? i see u kno ball out there" }],
-    megan: [{ sender: "npc", text: "The Kid from Back Home! Ready to talk Buffs film on Buff Talk with Megan?" }]
-  },
-  nexusPosts: [
-    { id: "nx1", author: "Shaun Gathers", handle: "@shaung12", time: "12m", text: "man coach ronald nolan really threw gatorade on the ref back in the day 😭 bout to pull up to boulder soon jay b", likes: 48, replies: [] },
-    { id: "nx2", author: "Megan Castillo", handle: "@MCastillo_Live", time: "34m", text: "Film breakdown on Buff Talk: The Kid from Back Home (#5) is reading coverages faster every week in Boulder.", likes: 112, replies: [] }
-  ],
-  snapvibePosts: [
-    { id: "sv1", author: "Daphne Chriss", handle: "@daphtheemustang", tag: "Tour / VIP Lounge", caption: "front row energy only. somebody tell My QB1 to tap in 💎✨", likes: 340, comments: [] }
-  ],
-  shimmerSnaps: [
-    { id: "sh1", sender: "Hannah Jackson", handle: "@hannahbwildin619", streak: 14, caption: "sneaker rotation check + kendrick on repeat 👟🔥", seen: false }
-  ],
-  pulsoraTracks: [
-    { id: "tr1", title: "Folsom Bounce (Synth Loop)", artist: "504 / Boulder Lab", freq: 110, bpm: 96, isLocal: false },
-    { id: "tr2", title: "Late Night Film Room (Lo-Fi Pulse)", artist: "JB #5 Mix", freq: 146.83, bpm: 82, isLocal: false }
-  ],
-  blackbookNotes: [
-    { id: "bb1", category: "Scouting", title: "Secondary & Blitz Tells", detail: "Watch safety rotation on play-action; hit hot route #4/#6/#14 when nickel brings heat." }
-  ]
-};
-
-var state = loadState();
-var croppedGridCache = {};
-var audioCtx = null;
-var synthTimer = null;
-var currentTrackIndex = 0;
-var isPlayingAudio = false;
-var localAudioEl = new Audio();
-var activeSideTab = "ai";
-
-function loadState() {
-  try {
-    var raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return cloneData(DEFAULT_STATE);
-    var parsed = JSON.parse(raw);
-    return Object.assign(cloneData(DEFAULT_STATE), parsed || {}, {
-      characterAssignments: Object.assign({}, (parsed && parsed.characterAssignments) || {}),
-      customPhotos: Object.assign({}, (parsed && parsed.customPhotos) || {})
-    });
-  } catch (e) {
-    return cloneData(DEFAULT_STATE);
-  }
-}
-
-function saveState() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (e) {}
-}
-
-function applyLayoutMode() {
-  var shell = document.getElementById("appShell");
-  var btn = document.getElementById("layoutToggleBtn");
-  var isSingle = state.layoutMode === "single";
-  if (shell) shell.classList.toggle("single-focus", isSingle);
-  if (btn) btn.textContent = isSingle ? "Show Controls" : "Phone Only";
-}
-
-function toggleLayoutMode() {
-  state.layoutMode = state.layoutMode === "single" ? "split" : "single";
-  saveState();
-  applyLayoutMode();
-}
-
-function getInitials(name) {
-  var parts = String(name || "").trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return "RTG";
-  if (parts.length === 1) return parts[0].slice(0, 3).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
-
-function getCharSlotConfig(charObj) {
-  var override = state.characterAssignments[charObj.id] || {};
-  return {
-    source: override.source || charObj.avatarSource || "grid1",
-    cellIndex: typeof override.cellIndex === "number" ? override.cellIndex : (charObj.cellIndex || 0)
-  };
-}
-
-function slice3x3Cell(dataUrl, cellIndex, cacheKey, onReady) {
-  if (!dataUrl) return null;
-  var fullKey = cacheKey + "_" + cellIndex + "_" + dataUrl.slice(0, 48);
-  if (croppedGridCache[fullKey]) return croppedGridCache[fullKey];
-
-  var img = new Image();
-  img.onload = function() {
-    var cols = 3;
-    var rows = 3;
-    var idx = Math.max(0, Math.min(8, Number(cellIndex) || 0));
-    var col = idx % cols;
-    var row = Math.floor(idx / cols);
-    var cellW = img.naturalWidth / cols;
-    var cellH = img.naturalHeight / rows;
-
-    var canvas = document.createElement("canvas");
-    canvas.width = 180;
-    canvas.height = 180;
-    var ctx = canvas.getContext("2d");
-    ctx.drawImage(img, col * cellW, row * cellH, cellW, cellH, 0, 0, 180, 180);
-    var outUrl = canvas.toDataURL("image/jpeg", 0.85);
-    croppedGridCache[fullKey] = outUrl;
-    if (onReady) onReady(outUrl);
-  };
-  img.src = dataUrl;
-  return null;
-}
-
-function resolveAvatarUrl(charObj) {
-  if (!charObj) return "";
-  if (state.customPhotos[charObj.id]) return state.customPhotos[charObj.id];
-  var slot = getCharSlotConfig(charObj);
-  if (slot.source === "single") return state.char19Src || "";
-  var gridSrc = slot.source === "grid2" ? state.grid2Src : state.grid1Src;
-  if (!gridSrc) return "";
-  return slice3x3Cell(gridSrc, slot.cellIndex, slot.source, function() {
-    renderPhoneApp();
-    if (activeSideTab === "avatars" || activeSideTab === "cast") renderSideTab();
-  }) || "";
-}
-
-function renderAvatarHtml(charObj, sizeClass) {
-  var safeObj = charObj || JB5_PROFILE;
-  var url = resolveAvatarUrl(safeObj);
-  var initials = escapeText(safeObj.initials || getInitials(safeObj.name));
-  if (url) {
-    return '<div class="avatar-wrap ' + (sizeClass || "avatar-md") + '"><img src="' + escapeAttr(url) + '" alt="' + escapeAttr(safeObj.name) + '" /></div>';
-  }
-  return '<div class="avatar-wrap ' + (sizeClass || "avatar-md") + '">' + initials + '</div>';
-}
-
-function findCharacterByAuthor(authorName, handle) {
-  if (handle === JB5_PROFILE.handle || authorName === JB5_PROFILE.name || authorName === "JB #5") {
-    return JB5_PROFILE;
-  }
-  for (var i = 0; i < CAST.length; i++) {
-    if (CAST[i].name === authorName || CAST[i].handle === handle) return CAST[i];
-  }
-  return null;
-}
-
-function getApiKey() {
-  return (localStorage.getItem(API_KEY_STORAGE) || "").trim();
-}
-
-function setApiKey(val) {
-  if (val) localStorage.setItem(API_KEY_STORAGE, val.trim());
-  else localStorage.removeItem(API_KEY_STORAGE);
-  updateEngineBadge();
-}
-
-function updateEngineBadge() {
-  var hasKey = Boolean(getApiKey());
-  var el = document.getElementById("engineStatusLabel");
-  if (!el) return;
-  el.innerHTML = hasKey
-    ? '<span class="status-dot dot-live"></span>Live Gemini (<code>gemini-3.8-flash</code>)'
-    : '<span class="status-dot dot-local"></span>Built-In Persona Engine';
-}
-
-function updateClock() {
-  var now = new Date();
-  var el = document.getElementById("clockDisplay");
-  if (el) el.textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-}
-
-function switchSideTab(tab) {
-  activeSideTab = tab;
-  ["ai", "avatars", "bible", "cast", "backup"].forEach(function(t) {
-    var btn = document.getElementById("tab-" + t);
-    if (btn) btn.classList.toggle("active", t === tab);
+(function() {
+  window.addEventListener("error", function(e) {
+    var body = document.getElementById("phoneBody");
+    if (body) {
+      body.innerHTML = '<div class="card"><strong>Script Error</strong><div class="meta" style="margin-top:6px;">' +
+        escapeText(e && e.message ? e.message : "Unknown error") + "</div></div>";
+    }
   });
-  renderSideTab();
-}
 
-function renderSideTab() {
-  var el = document.getElementById("sideTabContent");
-  if (!el) return;
-  if (activeSideTab === "ai") {
-    var savedKey = getApiKey();
-    el.innerHTML = '<div class="card"><div class="card-top"><strong>LIVE AI ENGINE (OPTIONAL)</strong><span class="gold-badge">' +
-      (savedKey ? "LIVE KEY SAVED" : "BUILT-IN ENGINE") +
-      '</span></div><p class="meta" style="margin-bottom:10px;">Works out-of-the-box with the built-in persona engine. Any Gemini key is stored locally in your browser.</p>' +
-      '<input type="password" id="geminiKeyInput" placeholder="AIzaSy... (Optional Gemini Key)" value="' + escapeAttr(savedKey) + '" />' +
-      '<div style="display:flex; gap:8px; flex-wrap:wrap;"><button class="btn btn-gold" onclick="saveKeyFromInput()">Save Key Locally</button><button class="btn" onclick="clearKeyFromInput()">Clear Key</button></div></div>';
-  } else if (activeSideTab === "avatars") {
-    var char19 = CAST[CAST.length - 1];
-    el.innerHTML = '<div class="card"><strong>Two 3×3 Grids + 19th Standalone Character Photo</strong>' +
-      '<p class="meta" style="margin-top:4px; margin-bottom:10px;">Upload <code>grid-1.jpg</code>, <code>grid-2.jpg</code>, and <code>dh4.jpeg</code> for ' + escapeText(char19.name) + '.</p>' +
-      '<div class="grid-2"><div class="card" style="margin-bottom:0;"><strong>Grid 1 (3×3)</strong><input type="file" accept="image/*" onchange="handleAssetUpload(event, \'grid1Src\')" style="margin-top:6px; margin-bottom:0;" /></div>' +
-      '<div class="card" style="margin-bottom:0;"><strong>Grid 2 (3×3)</strong><input type="file" accept="image/*" onchange="handleAssetUpload(event, \'grid2Src\')" style="margin-top:6px; margin-bottom:0;" /></div></div>' +
-      '<div class="card" style="margin-top:10px; margin-bottom:0;"><div class="row-flex">' + renderAvatarHtml(char19, "avatar-lg") +
-      '<div><strong>19th Photo (dh4.jpeg)</strong><div class="meta">' + escapeText(char19.name) + '</div></div></div>' +
-      '<input type="file" accept="image/*" onchange="handleAssetUpload(event, \'char19Src\')" style="margin-top:8px; margin-bottom:0;" /></div></div>';
-  } else if (activeSideTab === "bible") {
-    el.innerHTML = '<div class="card"><strong>Season Bible</strong>' +
-      '<input type="text" id="bibleWeek" value="' + escapeAttr(state.week) + '" style="margin-top:8px;" />' +
-      '<input type="text" id="bibleOpponent" value="' + escapeAttr(state.opponent) + '" />' +
-      '<textarea id="bibleBio" rows="2">' + escapeText(state.playerBio) + '</textarea>' +
-      '<button class="btn btn-gold" onclick="saveBible()">Save Season Bible</button></div>';
-  } else if (activeSideTab === "cast") {
-    el.innerHTML = CAST.map(function(c) {
-      return '<div class="card"><div class="row-flex">' + renderAvatarHtml(c, "avatar-md") +
-        '<div><strong>' + escapeText(c.name) + '</strong><div class="handle">' + escapeText(c.handle) + '</div><div class="meta">' + escapeText(c.lane) + '</div></div></div></div>';
-    }).join("");
-  } else if (activeSideTab === "backup") {
-    el.innerHTML = '<div class="card"><strong>Save Data</strong><div style="display:flex; gap:8px; margin-top:8px;">' +
-      '<button class="btn btn-gold" onclick="exportSaveJson()">Copy JSON</button>' +
-      '<button class="btn" onclick="resetAllState()">Reset Default</button></div></div>';
+  function cloneData(obj) {
+    return JSON.parse(JSON.stringify(obj));
   }
-}
 
-function compressImageToDataUrl(file, maxSide, cb) {
-  var reader = new FileReader();
-  reader.onload = function() {
-    var img = new Image();
-    img.onload = function() {
-      var scale = Math.min(1, maxSide / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
-      var canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round((img.naturalWidth || maxSide) * scale));
-      canvas.height = Math.max(1, Math.round((img.naturalHeight || maxSide) * scale));
-      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      cb(canvas.toDataURL("image/jpeg", 0.82));
-    };
-    img.src = reader.result;
+  var STORAGE_KEY = "rtg_boulder_reign1_state_v6";
+  var API_KEY_STORAGE = "rtg_boulder_reign1_gemini_key";
+
+  var REPO_ASSETS = {
+    grid1Src: "./grid-1.jpg",
+    grid2Src: "./grid-2.jpg",
+    char19Src: "./dh4headshot.jpeg"
   };
-  reader.readAsDataURL(file);
-}
 
-function handleAssetUpload(ev, fieldName) {
-  var file = ev.target.files && ev.target.files[0];
-  if (!file) return;
-  compressImageToDataUrl(file, fieldName === "char19Src" ? 480 : 960, function(dataUrl) {
-    state[fieldName] = dataUrl;
-    saveState();
-    renderSideTab();
-    renderPhoneApp();
-  });
-}
-
-function saveKeyFromInput() {
-  var inp = document.getElementById("geminiKeyInput");
-  if (inp) setApiKey(inp.value);
-}
-
-function clearKeyFromInput() {
-  var inp = document.getElementById("geminiKeyInput");
-  if (inp) inp.value = "";
-  setApiKey("");
-}
-
-function saveBible() {
-  state.week = (document.getElementById("bibleWeek").value || "").trim() || DEFAULT_STATE.week;
-  state.opponent = (document.getElementById("bibleOpponent").value || "").trim() || DEFAULT_STATE.opponent;
-  state.playerBio = (document.getElementById("bibleBio").value || "").trim() || DEFAULT_STATE.playerBio;
-  saveState();
-  alert("Season Bible saved!");
-}
-
-function exportSaveJson() {
-  if (navigator.clipboard) navigator.clipboard.writeText(JSON.stringify(state, null, 2));
-  alert("Save JSON copied!");
-}
-
-function resetAllState() {
-  state = cloneData(DEFAULT_STATE);
-  saveState();
-  applyLayoutMode();
-  openApp("home");
-}
-
-function openApp(appName) {
-  state.activeApp = appName;
-  saveState();
-  ["home", "messages", "contacts", "nexus"].forEach(function(d) {
-    var btn = document.getElementById("dock-" + d);
-    if (btn) btn.classList.toggle("active", d === appName);
-  });
-  var titles = {
-    home: "RTG Phone",
-    messages: "Messages",
-    contacts: "Contacts",
-    nexus: "Nexus",
-    snapvibe: "SnapVibe",
-    shimmer: "Shimmer",
-    pulsora: "Pulsora",
-    blackbook: "BFB Blackbook"
+  var JB5_PROFILE = {
+    id: "jb5",
+    name: "Jason Broussard (#5)",
+    handle: "@JB5_Boulder",
+    initials: "JB5",
+    avatarSource: "grid1",
+    cellIndex: 0
   };
-  var titleEl = document.getElementById("phoneHeaderTitle");
-  if (titleEl) titleEl.textContent = titles[appName] || "RTG Phone";
-  renderPhoneApp();
-}
 
-function openContactThread(charId) {
-  if (!state.threads[charId]) {
-    var c = CAST.find(function(x) { return x.id === charId; });
-    state.threads[charId] = [{ sender: "npc", text: (c && c.samples && c.samples[0]) || "yo jay, what's good?" }];
-  }
-  state.activeThreadId = charId;
-  state.selectedContactId = "";
-  saveState();
-  openApp("messages");
-}
+  var CAST = [
+    { id: "shaun", name: "Shaun Gathers", handle: "@shaung12", group: "Inner Circle", avatarSource: "grid1", cellIndex: 1, lane: "Best friend / Game day business / NOLA connection", samples: ["waaaaa, whats good jay", "imma hustla homie u kno imma handle that"] },
+    { id: "jordan", name: "Jordan Ellis", handle: "@jellis96", group: "Business & NIL", avatarSource: "grid1", cellIndex: 2, lane: "NIL / Brand empire / Mogul guidance", samples: ["Jay! We’re on the boards again big fella!", "You’re more than you can image my guy."] },
+    { id: "nia", name: "Nia Clark", handle: "@niaxo504", group: "Campus", avatarSource: "grid1", cellIndex: 3, lane: "CU Academics / NOLA roots / Lowkey crush", samples: ["So Superstar, you’ve been M.I.A. huh", "Okay Study Buddy you know some stuff"] },
+    { id: "hannah", name: "Hannah Jackson", handle: "@hannahbwildin619", group: "Campus", avatarSource: "grid1", cellIndex: 4, lane: "Sneakers / Hip Hop / FWB & campus code", samples: ["fasho", "U really locked in when we needed a score, Soulja Slim lol"] },
+    { id: "kiki", name: "Kiki Shelton", handle: "@kiwitdacrown", group: "Brand & Family", avatarSource: "grid1", cellIndex: 5, lane: "Crown'd Sports Activewear / Fashion / NOLA loyalty", samples: ["hey bro! I got the new Activewear fits", "ya'll tripping!"] },
+    { id: "shontay", name: "Shontay “Tay” Dinnary", handle: "@tayday247", group: "Training & Staff", avatarSource: "grid1", cellIndex: 6, lane: "Strength & conditioning / Big-sister accountability", samples: ["Up and at’em Jay!", "What’s going on in that head of yours!"] },
+    { id: "megan", name: "Megan Castillo", handle: "@MCastillo_Live", group: "Media", avatarSource: "grid1", cellIndex: 7, lane: "Buff Talk podcast / CU coverage / NOLA roots", samples: ["You did your thing against UNLV, very impressive film", "I’m definitely a fan now"] },
+    { id: "daphne", name: "Daphne Chriss", handle: "@daphtheemustang", group: "Spotlight", avatarSource: "grid1", cellIndex: 8, lane: "Hip Hop star / Luxury / Bold flirtation", samples: ["i kno dats right", "u needa be outside wit me for my show"] },
+    { id: "prime", name: "Coach Deion Sanders", handle: "@COACHPRIME", group: "CU Coaching", avatarSource: "grid2", cellIndex: 0, lane: "Head coach / Father figure / Swagger & life advice", samples: ["Truth is undefeated, #5. Go handle your business.", "You don't blink when the lights get bright."] },
+    { id: "marion", name: "Coach Brennan Marion", handle: "@CoachMarion", group: "CU Coaching", avatarSource: "grid2", cellIndex: 1, lane: "Offensive coordinator / Execution & standards", samples: ["Execution over everything. Give me clean reads and crisp timing."] },
+    { id: "nolan", name: "Coach Ronald Nolan", handle: "@CoachRNolan", group: "Mentor", avatarSource: "grid2", cellIndex: 2, lane: "Lakeview OG / Advisor & father figure", samples: ["You handled your business at Lakeview, and you handle it in Boulder."] },
+    { id: "djlagway", name: "DJ Lagway (#15)", handle: "@DJLagway15", group: "CU Roster", avatarSource: "grid2", cellIndex: 3, lane: "QB room big brother / Mental check-ins", samples: ["Just checking your head space, bro. How you feeling today?"] },
+    { id: "durham", name: "Caden Durham (#29)", handle: "@CadenDurham29", group: "CU Roster", avatarSource: "grid2", cellIndex: 4, lane: "Backfield / Louisiana connection / Breakout grind", samples: ["Boot-rep grind every day, #5. We eating when that crease opens."] },
+    { id: "laisure", name: "Corbin Laisure (#88)", handle: "@CorbinLaisure88", group: "CU Roster", avatarSource: "grid2", cellIndex: 5, lane: "TE room / Gentle giant loyalty", samples: ["I got the edge set for you, #5. Let's roll."] },
+    { id: "quentin", name: "Quentin Gibson (#6)", handle: "@QuentinGibson6", group: "CU Roster", avatarSource: "grid2", cellIndex: 6, lane: "CU Receiver Room / Routes & timing", samples: ["Throw it on time—I'm gonna be where I'm supposed to be."] },
+    { id: "quanell", name: "Quanell Farrakhan, Jr. (#14)", handle: "@QuanellFarrakhan14", group: "CU Roster", avatarSource: "grid2", cellIndex: 7, lane: "CU Receiver Room / Perimeter energy", samples: ["Give me a shot on the outside, #5—we turning the volume up!"] },
+    { id: "ernest", name: "Ernest Campbell (#4)", handle: "@ErnestCampbell4", group: "CU Roster", avatarSource: "grid2", cellIndex: 8, lane: "CU Receiver Room / Deep-ball speed threat", samples: ["Look up top when they press, #5—I'm gone!"] },
+    { id: "deijah", name: "Deijah Honeycutt (#4)", handle: "@deij4life", group: "CU Athletics • 19th Slot", avatarSource: "single", cellIndex: 0, lane: "CU hoops #4 / ACL comeback / Banter & modeling", samples: ["yo, y u hidin playboy", "i see u kno ball"] }
+  ];
 
-function renderPhoneApp() {
-  var body = document.getElementById("phoneBody");
-  if (!body) return;
-  var app = state.activeApp;
+  var DEFAULT_STATE = {
+    layoutMode: "split",
+    week: "Week 1 • CU Buffaloes",
+    opponent: "Colorado State / Big 12 Opener",
+    playerBio: "JB #5 — QB/Playmaker from Lakeview (New Orleans, LA) at Colorado University.",
+    activeThreadId: "shaun",
+    activeApp: "home",
+    contactSearch: "",
+    grid1Src: "",
+    grid2Src: "",
+    char19Src: "",
+    threads: {
+      shaun: [{ sender: "npc", text: "waaaaa, whats good jay. u locked in for boulder this week?" }],
+      jordan: [{ sender: "npc", text: "Jay! We’re on the boards again big fella!" }],
+      nia: [{ sender: "npc", text: "So Superstar, you’ve been M.I.A. in CS class huh?" }],
+      hannah: [{ sender: "npc", text: "fasho... u gotta peep the new drops i posted" }],
+      kiki: [{ sender: "npc", text: "hey bro! I got the new Crown’d Activewear fits!" }],
+      shontay: [{ sender: "npc", text: "Up and at’em Jay! Training is at 7 sharp." }],
+      megan: [{ sender: "npc", text: "The Kid from Back Home! Ready for Buff Talk?" }],
+      daphne: [{ sender: "npc", text: "u needa be outside wit me for my show, My QB1" }],
+      deijah: [{ sender: "npc", text: "yo, y u hidin playboy? i see u kno ball" }]
+    },
+    nexusPosts: [
+      { id: "nx1", author: "Shaun Gathers", handle: "@shaung12", time: "12m", text: "bout to pull up to boulder soon jay b", likes: 48 }
+    ],
+    snapvibePosts: [
+      { id: "sv1", author: "Daphne Chriss", handle: "@daphtheemustang", tag: "VIP Lounge", caption: "front row energy only 💎✨", likes: 340 }
+    ],
+    shimmerSnaps: [
+      { id: "sh1", sender: "Hannah Jackson", handle: "@hannahbwildin619", streak: 14, caption: "sneaker rotation check 👟🔥" }
+    ],
+    pulsoraTracks: [
+      { id: "tr1", title: "Folsom Bounce (Synth Loop)", artist: "504 / Boulder Lab", freq: 110 }
+    ],
+    blackbookNotes: [
+      { id: "bb1", category: "Scouting", title: "Secondary & Blitz Tells", detail: "Watch safety rotation on play-action; hit hot route when nickel brings heat." }
+    ]
+  };
 
-  if (app === "home") {
-    body.innerHTML =
-      '<div class="hero-banner"><div class="row-flex" style="margin-bottom:6px;">' + renderAvatarHtml(JB5_PROFILE, "avatar-md") +
-      '<div><h2>RTG Series 1: The Boulder Days</h2><div class="meta">' + escapeText(state.week) + ' • ' + escapeText(state.opponent) + '</div></div></div>' +
-      '<p>JB #5 Companion Phone • Tap any app to jump in.</p></div>' +
-      '<div class="app-grid">' +
-      '<div class="app-tile" onclick="openApp(\'messages\')"><div class="app-icon">💬</div><div class="app-name">Messages</div><div class="app-sub">Cast & Coaches</div></div>' +
-      '<div class="app-tile" onclick="openApp(\'contacts\')"><div class="app-icon">👥</div><div class="app-name">Contacts</div><div class="app-sub">Cast & Roster</div></div>' +
-      '<div class="app-tile" onclick="openApp(\'nexus\')"><div class="app-icon">⚡</div><div class="app-name">Nexus</div><div class="app-sub">Live Feed</div></div>' +
-      '<div class="app-tile" onclick="openApp(\'snapvibe\')"><div class="app-icon">📸</div><div class="app-name">SnapVibe</div><div class="app-sub">Visuals</div></div>' +
-      '<div class="app-tile" onclick="openApp(\'shimmer\')"><div class="app-icon">✨</div><div class="app-name">Shimmer</div><div class="app-sub">Snaps</div></div>' +
-      '<div class="app-tile" onclick="openApp(\'pulsora\')"><div class="app-icon">🎧</div><div class="app-name">Pulsora</div><div class="app-sub">Audio</div></div>' +
-      '<div class="app-tile" onclick="openApp(\'blackbook\')"><div class="app-icon">📓</div><div class="app-name">Blackbook</div><div class="app-sub">Playbook</div></div>' +
-      '</div>';
-  } else if (app === "contacts") {
-    var q = (state.contactSearch || "").trim().toLowerCase();
-    var filtered = CAST.filter(function(c) {
-      return !q || c.name.toLowerCase().indexOf(q) !== -1 || c.handle.toLowerCase().indexOf(q) !== -1 || c.lane.toLowerCase().indexOf(q) !== -1;
-    });
-    body.innerHTML =
-      '<div class="card" style="padding:10px;"><input type="text" placeholder="Search cast..." value="' + escapeAttr(state.contactSearch) + '" oninput="state.contactSearch=this.value; saveState(); renderPhoneApp();" style="margin-bottom:0;" /></div>' +
-      filtered.map(function(c) {
-        return '<div class="card" style="padding:10px;"><div class="row-flex" style="justify-content:space-between;"><div class="row-flex">' +
-          renderAvatarHtml(c, "avatar-md") + '<div><strong style="font-size:13px;">' + escapeText(c.name) + '</strong><div class="handle">' + escapeText(c.handle) + '</div><div class="meta">' + escapeText(c.lane) + '</div></div></div>' +
-          '<button class="btn btn-gold btn-sm" onclick="openContactThread(\'' + c.id + '\')">Text</button></div></div>';
-      }).join("");
-  } else if (app === "messages") {
-    var threadChars = CAST.filter(function(c) { return Boolean(state.threads[c.id]); });
-    var currentChar = threadChars.find(function(c) { return c.id === state.activeThreadId; }) || threadChars[0];
-    state.activeThreadId = currentChar.id;
-    var msgs = state.threads[currentChar.id] || [];
-    body.innerHTML =
-      '<div class="row-flex" style="margin-bottom:8px;">' + renderAvatarHtml(currentChar, "avatar-md") +
-      '<select style="margin-bottom:0;" onchange="state.activeThreadId=this.value; saveState(); renderPhoneApp();">' +
-      threadChars.map(function(c) {
-        return '<option value="' + c.id + '"' + (c.id === currentChar.id ? " selected" : "") + '>' + escapeText(c.name) + '</option>';
-      }).join("") +
-      '</select></div><div class="chat-box" id="chatBox">' +
-      msgs.map(function(m) {
-        var isUser = m.sender === "user";
-        return '<div class="msg-row ' + (isUser ? "user" : "npc") + '">' +
-          (!isUser ? renderAvatarHtml(currentChar, "avatar-sm") : "") +
-          '<div class="bubble ' + (isUser ? "user" : "npc") + '">' + escapeText(m.text) + '</div>' +
-          (isUser ? renderAvatarHtml(JB5_PROFILE, "avatar-sm") : "") + '</div>';
-      }).join("") +
-      '</div><div style="display:flex; gap:6px;"><input type="text" id="textInput" placeholder="Text ' + escapeText(currentChar.name.split(" ")[0]) + '..." style="margin-bottom:0;" onkeydown="if(event.key===\'Enter\') sendTextMessage()" /><button class="btn btn-gold" onclick="sendTextMessage()">Send</button></div>';
-  } else if (app === "nexus") {
-    body.innerHTML =
-      '<div class="card"><textarea id="nexusCompose" rows="2" placeholder="Post on Nexus as JB #5..."></textarea><button class="btn btn-gold btn-sm" onclick="createNexusPost()">Post</button></div>' +
-      state.nexusPosts.map(function(p) {
-        var person = findCharacterByAuthor(p.author, p.handle) || { name: p.author, handle: p.handle };
-        return '<div class="card"><div class="row-flex" style="margin-bottom:6px;">' + renderAvatarHtml(person, "avatar-sm") +
-          '<div><strong style="font-size:13px;">' + escapeText(p.author) + '</strong><div class="handle">' + escapeText(p.handle) + '</div></div></div>' +
-          '<div class="body-text">' + escapeText(p.text) + '</div></div>';
-      }).join("");
-  } else if (app === "snapvibe") {
-    body.innerHTML = state.snapvibePosts.map(function(s) {
-      return '<div class="card"><strong>' + escapeText(s.author) + '</strong><div class="meta">' + escapeText(s.tag) + '</div><div class="body-text" style="margin-top:6px;">' + escapeText(s.caption) + '</div></div>';
-    }).join("");
-  } else if (app === "shimmer") {
-    body.innerHTML = state.shimmerSnaps.map(function(sn) {
-      return '<div class="card"><strong>' + escapeText(sn.sender) + '</strong> • <span class="handle">🔥 ' + sn.streak + '</span><div class="body-text" style="margin-top:6px;">' + escapeText(sn.caption) + '</div></div>';
-    }).join("");
-  } else if (app === "pulsora") {
-    var track = state.pulsoraTracks[currentTrackIndex] || state.pulsoraTracks[0];
-    body.innerHTML = '<div class="card"><strong>' + escapeText(track.title) + '</strong><div class="meta" style="margin-bottom:8px;">' + escapeText(track.artist) + '</div><button class="btn btn-gold btn-sm" onclick="togglePulsoraPlay()">' + (isPlayingAudio ? "Pause" : "Play") + '</button></div>';
-  } else if (app === "blackbook") {
-    body.innerHTML = state.blackbookNotes.map(function(n) {
-      return '<div class="card"><div class="card-top"><strong>' + escapeText(n.title) + '</strong><span class="gold-badge">' + escapeText(n.category) + '</span></div><div class="body-text">' + escapeText(n.detail) + '</div></div>';
-    }).join("");
-  }
-}
+  var state = loadState();
+  var croppedGridCache = {};
+  var repoAvailable = { grid1Src: false, grid2Src: false, char19Src: false };
+  var activeSideTab = "ai";
+  var audioCtx = null;
+  var synthTimer = null;
+  var isPlayingAudio = false;
 
-function sendTextMessage() {
-  var inp = document.getElementById("textInput");
-  var text = inp && inp.value.trim();
-  if (!text) return;
-  inp.value = "";
-  var charId = state.activeThreadId;
-  var charObj = CAST.find(function(c) { return c.id === charId; }) || CAST[0];
-  state.threads[charId] = state.threads[charId] || [];
-  state.threads[charId].push({ sender: "user", text: text });
-  var reply = (charObj.samples && charObj.samples[Math.floor(Math.random() * charObj.samples.length)]) || "locked in, jay.";
-  state.threads[charId].push({ sender: "npc", text: reply });
-  saveState();
-  renderPhoneApp();
-}
-
-function createNexusPost() {
-  var inp = document.getElementById("nexusCompose");
-  var text = inp && inp.value.trim();
-  if (!text) return;
-  state.nexusPosts.unshift({ id: "nx_" + Date.now(), author: "JB #5", handle: "@JB5_Boulder", time: "Just now", text: text, likes: 1, replies: [] });
-  saveState();
-  renderPhoneApp();
-}
-
-function togglePulsoraPlay() {
-  isPlayingAudio = !isPlayingAudio;
-  if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
-  if (isPlayingAudio) {
-    var AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (AudioCtx) {
-      if (!audioCtx) audioCtx = new AudioCtx();
-      if (audioCtx.resume) audioCtx.resume();
-      var step = 0;
-      var track = state.pulsoraTracks[currentTrackIndex] || state.pulsoraTracks[0];
-      synthTimer = setInterval(function() {
-        try {
-          var osc = audioCtx.createOscillator();
-          var gain = audioCtx.createGain();
-          osc.frequency.setValueAtTime((track.freq || 110) * [1, 1, 1.25, 1.5][step % 4], audioCtx.currentTime);
-          gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.16);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + 0.17);
-        } catch (e) {}
-        step++;
-      }, 320);
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return cloneData(DEFAULT_STATE);
+      return Object.assign(cloneData(DEFAULT_STATE), JSON.parse(raw) || {});
+    } catch (e) {
+      return cloneData(DEFAULT_STATE);
     }
   }
-  renderPhoneApp();
-}
 
-function escapeText(str) {
-  return String(str == null ? "" : str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
 
-function escapeAttr(str) {
-  return escapeText(str).replace(/"/g, "&quot;");
-}
+  function escapeText(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
 
-applyLayoutMode();
-updateClock();
-setInterval(updateClock, 30000);
-updateEngineBadge();
-renderSideTab();
-openApp(state.activeApp || "home");
+  function escapeAttr(str) {
+    return escapeText(str).replace(/"/g, "&quot;");
+  }
+
+  function getInitials(name) {
+    var parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return "RTG";
+    if (parts.length === 1) return parts[0].slice(0, 3).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function probeRepoAssets() {
+    Object.keys(REPO_ASSETS).forEach(function(field) {
+      var testImg = new Image();
+      testImg.onload = function() {
+        repoAvailable[field] = true;
+        renderPhoneApp();
+        renderSideTab();
+      };
+      testImg.onerror = function() {
+        repoAvailable[field] = false;
+      };
+      testImg.src = REPO_ASSETS[field];
+    });
+  }
+
+  function getEffectiveAsset(field) {
+    if (state[field]) return state[field];
+    if (repoAvailable[field]) return REPO_ASSETS[field];
+    return "";
+  }
+
+  function slice3x3Cell(imgSrc, cellIndex, cacheKey) {
+    if (!imgSrc) return "";
+    var idx = Math.max(0, Math.min(8, Number(cellIndex) || 0));
+    var key = cacheKey + "_" + idx + "_" + imgSrc.slice(0, 48);
+    if (croppedGridCache[key]) return croppedGridCache[key];
+
+    var img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = function() {
+      try {
+        var col = idx % 3;
+        var row = Math.floor(idx / 3);
+        var w = img.naturalWidth / 3;
+        var h = img.naturalHeight / 3;
+        var c = document.createElement("canvas");
+        c.width = 180;
+        c.height = 180;
+        c.getContext("2d").drawImage(img, col * w, row * h, w, h, 0, 0, 180, 180);
+        croppedGridCache[key] = c.toDataURL("image/jpeg", 0.85);
+        renderPhoneApp();
+        renderSideTab();
+      } catch (e) {
+        croppedGridCache[key] = imgSrc;
+      }
+    };
+    img.src = imgSrc;
+    return "";
+  }
+
+  function resolveAvatarUrl(charObj) {
+    if (!charObj) return "";
+    if (charObj.avatarSource === "single") return getEffectiveAsset("char19Src");
+    if (charObj.avatarSource === "grid2") return slice3x3Cell(getEffectiveAsset("grid2Src"), charObj.cellIndex, "g2");
+    return slice3x3Cell(getEffectiveAsset("grid1Src"), charObj.cellIndex, "g1");
+  }
+
+  function renderAvatarHtml(charObj, sizeClass) {
+    var safe = charObj || JB5_PROFILE;
+    var url = resolveAvatarUrl(safe);
+    var initials = escapeText(safe.initials || getInitials(safe.name));
+    if (url) {
+      return '<div class="avatar-wrap ' + (sizeClass || "avatar-md") + '"><img src="' + escapeAttr(url) + '" alt="' + escapeAttr(safe.name) + '" /></div>';
+    }
+    return '<div class="avatar-wrap ' + (sizeClass || "avatar-md") + '">' + initials + '</div>';
+  }
+
+  function findCharacter(name, handle) {
+    if (handle === JB5_PROFILE.handle || name === "JB #5") return JB5_PROFILE;
+    for (var i = 0; i < CAST.length; i++) {
+      if (CAST[i].name === name || CAST[i].handle === handle) return CAST[i];
+    }
+    return null;
+  }
+
+  window.toggleLayoutMode = function() {
+    state.layoutMode = state.layoutMode === "single" ? "split" : "single";
+    saveState();
+    applyLayoutMode();
+  };
+
+  function applyLayoutMode() {
+    var shell = document.getElementById("appShell");
+    var btn = document.getElementById("layoutToggleBtn");
+    var isSingle = state.layoutMode === "single";
+    if (shell) shell.classList.toggle("single-focus", isSingle);
+    if (btn) btn.textContent = isSingle ? "Show Controls" : "Phone Only";
+  }
+
+  window.switchSideTab = function(tab) {
+    activeSideTab = tab;
+    ["ai", "avatars", "bible", "cast", "backup"].forEach(function(t) {
+      var el = document.getElementById("tab-" + t);
+      if (el) el.classList.toggle("active", t === tab);
+    });
+    renderSideTab();
+  };
+
+  function renderSideTab() {
+    var el = document.getElementById("sideTabContent");
+    if (!el) return;
+    if (activeSideTab === "ai") {
+      var key = localStorage.getItem(API_KEY_STORAGE) || "";
+      el.innerHTML = '<div class="card"><strong>LIVE AI ENGINE (OPTIONAL)</strong><p class="meta" style="margin:6px 0 10px;">Works out-of-the-box with built-in persona replies. Any Gemini key stays in your browser localStorage.</p>' +
+        '<input type="password" id="geminiKeyInput" placeholder="AIzaSy... (Optional Gemini Key)" value="' + escapeAttr(key) + '" />' +
+        '<button class="btn btn-gold" onclick="saveKey()">Save Key Locally</button></div>';
+    } else if (activeSideTab === "avatars") {
+      var c19 = CAST[CAST.length - 1];
+      el.innerHTML = '<div class="card"><strong>Two 3×3 Grids + 19th Photo (dh4headshot.jpeg)</strong>' +
+        '<p class="meta" style="margin:4px 0 10px;">Auto-loads <code>./grid-1.jpg</code>, <code>./grid-2.jpg</code>, and <code>./dh4headshot.jpeg</code> from your repo, or upload custom overrides below.</p>' +
+        '<div class="grid-2"><div class="card" style="margin-bottom:0;"><strong>Grid 1 (3×3)</strong><input type="file" accept="image/*" onchange="uploadAsset(event, \'grid1Src\')" style="margin-top:6px;margin-bottom:0;" /></div>' +
+        '<div class="card" style="margin-bottom:0;"><strong>Grid 2 (3×3)</strong><input type="file" accept="image/*" onchange="uploadAsset(event, \'grid2Src\')" style="margin-top:6px;margin-bottom:0;" /></div></div>' +
+        '<div class="card" style="margin-top:10px;margin-bottom:0;"><div class="row-flex">' + renderAvatarHtml(c19, "avatar-lg") +
+        '<div><strong>19th Photo (dh4headshot.jpeg)</strong><div class="meta">' + escapeText(c19.name) + '</div></div></div>' +
+        '<input type="file" accept="image/*" onchange="uploadAsset(event, \'char19Src\')" style="margin-top:8px;margin-bottom:0;" /></div></div>';
+    } else if (activeSideTab === "bible") {
+      el.innerHTML = '<div class="card"><strong>Season Bible</strong>' +
+        '<input type="text" id="bibleWeek" value="' + escapeAttr(state.week) + '" style="margin-top:8px;" />' +
+        '<input type="text" id="bibleOpponent" value="' + escapeAttr(state.opponent) + '" />' +
+        '<button class="btn btn-gold" onclick="saveBible()">Save</button></div>';
+    } else if (activeSideTab === "cast") {
+      el.innerHTML = CAST.map(function(c) {
+        return '<div class="card"><div class="row-flex">' + renderAvatarHtml(c, "avatar-md") +
+          '<div><strong>' + escapeText(c.name) + '</strong><div class="handle">' + escapeText(c.handle) + '</div><div class="meta">' + escapeText(c.lane) + '</div></div></div></div>';
+      }).join("");
+    } else {
+      el.innerHTML = '<div class="card"><strong>Save Data</strong><div style="margin-top:8px;"><button class="btn" onclick="resetState()">Reset Default State</button></div></div>';
+    }
+  }
+
+  window.saveKey = function() {
+    var inp = document.getElementById("geminiKeyInput");
+    if (inp) localStorage.setItem(API_KEY_STORAGE, inp.value.trim());
+  };
+
+  window.uploadAsset = function(ev, field) {
+    var file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function() {
+      var img = new Image();
+      img.onload = function() {
+        var maxSide = field === "char19Src" ? 480 : 960;
+        var scale = Math.min(1, maxSide / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+        var c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round((img.naturalWidth || maxSide) * scale));
+        c.height = Math.max(1, Math.round((img.naturalHeight || maxSide) * scale));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        state[field] = c.toDataURL("image/jpeg", 0.82);
+        saveState();
+        renderSideTab();
+        renderPhoneApp();
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  window.saveBible = function() {
+    state.week = (document.getElementById("bibleWeek").value || "").trim() || DEFAULT_STATE.week;
+    state.opponent = (document.getElementById("bibleOpponent").value || "").trim() || DEFAULT_STATE.opponent;
+    saveState();
+    renderPhoneApp();
+  };
+
+  window.resetState = function() {
+    state = cloneData(DEFAULT_STATE);
+    saveState();
+    applyLayoutMode();
+    openApp("home");
+  };
+
+  window.openApp = function(appName) {
+    state.activeApp = appName;
+    saveState();
+    ["home", "messages", "contacts", "nexus"].forEach(function(d) {
+      var btn = document.getElementById("dock-" + d);
+      if (btn) btn.classList.toggle("active", d === appName);
+    });
+    var titles = {
+      home: "RTG Phone",
+      messages: "Messages",
+      contacts: "Contacts",
+      nexus: "Nexus",
+      snapvibe: "SnapVibe",
+      shimmer: "Shimmer",
+      pulsora: "Pulsora",
+      blackbook: "BFB Blackbook"
+    };
+    var t = document.getElementById("phoneHeaderTitle");
+    if (t) t.textContent = titles[appName] || "RTG Phone";
+    renderPhoneApp();
+  };
+
+  window.openContactThread = function(charId) {
+    if (!state.threads[charId]) {
+      var c = CAST.find(function(x) { return x.id === charId; });
+      state.threads[charId] = [{ sender: "npc", text: (c && c.samples && c.samples[0]) || "yo jay, what's good?" }];
+    }
+    state.activeThreadId = charId;
+    saveState();
+    openApp("messages");
+  };
+
+  function renderPhoneApp() {
+    var body = document.getElementById("phoneBody");
+    if (!body) return;
+    var app = state.activeApp;
+
+    if (app === "home") {
+      body.innerHTML =
+        '<div class="hero-banner"><div class="row-flex" style="margin-bottom:6px;">' + renderAvatarHtml(JB5_PROFILE, "avatar-md") +
+        '<div><h2>RTG Series 1: The Boulder Days</h2><div class="meta">' + escapeText(state.week) + ' • ' + escapeText(state.opponent) + '</div></div></div>' +
+        '<p>JB #5 Companion Phone • Tap any app to jump in.</p></div>' +
+        '<div class="app-grid">' +
+        '<div class="app-tile" onclick="openApp(\'messages\')"><div class="app-icon">💬</div><div class="app-name">Messages</div><div class="app-sub">Cast & Coaches</div></div>' +
+        '<div class="app-tile" onclick="openApp(\'contacts\')"><div class="app-icon">👥</div><div class="app-name">Contacts</div><div class="app-sub">Cast & Roster</div></div>' +
+        '<div class="app-tile" onclick="openApp(\'nexus\')"><div class="app-icon">⚡</div><div class="app-name">Nexus</div><div class="app-sub">Live Feed</div></div>' +
+        '<div class="app-tile" onclick="openApp(\'snapvibe\')"><div class="app-icon">📸</div><div class="app-name">SnapVibe</div><div class="app-sub">Visuals</div></div>' +
+        '<div class="app-tile" onclick="openApp(\'shimmer\')"><div class="app-icon">✨</div><div class="app-name">Shimmer</div><div class="app-sub">Snaps</div></div>' +
+        '<div class="app-tile" onclick="openApp(\'pulsora\')"><div class="app-icon">🎧</div><div class="app-name">Pulsora</div><div class="app-sub">Audio</div></div>' +
+        '<div class="app-tile" onclick="openApp(\'blackbook\')"><div class="app-icon">📓</div><div class="app-name">Blackbook</div><div class="app-sub">Playbook</div></div>' +
+        '</div>';
+    } else if (app === "contacts") {
+      var q = (state.contactSearch || "").trim().toLowerCase();
+      var list = CAST.filter(function(c) {
+        return !q || c.name.toLowerCase().indexOf(q) !== -1 || c.handle.toLowerCase().indexOf(q) !== -1;
+      });
+      body.innerHTML =
+        '<div class="card" style="padding:10px;"><input type="text" placeholder="Search contacts..." value="' + escapeAttr(state.contactSearch) + '" oninput="updateContactSearch(this.value)" style="margin-bottom:0;" /></div>' +
+        list.map(function(c) {
+          return '<div class="card" style="padding:10px;"><div class="row-flex" style="justify-content:space-between;"><div class="row-flex">' +
+            renderAvatarHtml(c, "avatar-md") + '<div><strong style="font-size:13px;">' + escapeText(c.name) + '</strong><div class="handle">' + escapeText(c.handle) + '</div><div class="meta">' + escapeText(c.lane) + '</div></div></div>' +
+            '<button class="btn btn-gold btn-sm" onclick="openContactThread(\'' + c.id + '\')">Text</button></div></div>';
+        }).join("");
+    } else if (app === "messages") {
+      var threadChars = CAST.filter(function(c) { return Boolean(state.threads[c.id]); });
+      var current = threadChars.find(function(c) { return c.id === state.activeThreadId; }) || threadChars[0];
+      state.activeThreadId = current.id;
+      var msgs = state.threads[current.id] || [];
+      body.innerHTML =
+        '<div class="row-flex" style="margin-bottom:8px;">' + renderAvatarHtml(current, "avatar-md") +
+        '<select style="margin-bottom:0;" onchange="changeThread(this.value)">' +
+        threadChars.map(function(c) {
+          return '<option value="' + c.id + '"' + (c.id === current.id ? " selected" : "") + '>' + escapeText(c.name) + '</option>';
+        }).join("") +
+        '</select></div><div class="chat-box" id="chatBox">' +
+        msgs.map(function(m) {
+          var isUser = m.sender === "user";
+          return '<div class="msg-row ' + (isUser ? "user" : "npc") + '">' +
+            (!isUser ? renderAvatarHtml(current, "avatar-sm") : "") +
+            '<div class="bubble ' + (isUser ? "user" : "npc") + '">' + escapeText(m.text) + '</div>' +
+            (isUser ? renderAvatarHtml(JB5_PROFILE, "avatar-sm") : "") + '</div>';
+        }).join("") +
+        '</div><div style="display:flex; gap:6px;"><input type="text" id="textInput" placeholder="Text ' + escapeText(current.name.split(" ")[0]) + '..." style="margin-bottom:0;" onkeydown="if(event.key===\'Enter\') sendMsg()" /><button class="btn btn-gold" onclick="sendMsg()">Send</button></div>';
+    } else if (app === "nexus") {
+      body.innerHTML =
+        '<div class="card"><textarea id="nexusInput" rows="2" placeholder="Post on Nexus as JB #5..."></textarea><button class="btn btn-gold btn-sm" onclick="postNexus()">Post</button></div>' +
+        state.nexusPosts.map(function(p) {
+          var person = findCharacter(p.author, p.handle) || { name: p.author, handle: p.handle };
+          return '<div class="card"><div class="row-flex" style="margin-bottom:6px;">' + renderAvatarHtml(person, "avatar-sm") +
+            '<div><strong style="font-size:13px;">' + escapeText(p.author) + '</strong><div class="handle">' + escapeText(p.handle) + '</div></div></div>' +
+            '<div class="body-text">' + escapeText(p.text) + '</div></div>';
+        }).join("");
+    } else if (app === "snapvibe") {
+      body.innerHTML = state.snapvibePosts.map(function(s) {
+        return '<div class="card"><strong>' + escapeText(s.author) + '</strong><div class="meta">' + escapeText(s.tag) + '</div><div class="body-text" style="margin-top:6px;">' + escapeText(s.caption) + '</div></div>';
+      }).join("");
+    } else if (app === "shimmer") {
+      body.innerHTML = state.shimmerSnaps.map(function(sn) {
+        return '<div class="card"><strong>' + escapeText(sn.sender) + '</strong> • <span class="handle">🔥 ' + sn.streak + '</span><div class="body-text" style="margin-top:6px;">' + escapeText(sn.caption) + '</div></div>';
+      }).join("");
+    } else if (app === "pulsora") {
+      var tr = state.pulsoraTracks[0];
+      body.innerHTML = '<div class="card"><strong>' + escapeText(tr.title) + '</strong><div class="meta" style="margin-bottom:8px;">' + escapeText(tr.artist) + '</div><button class="btn btn-gold btn-sm" onclick="toggleAudio()">' + (isPlayingAudio ? "Pause" : "Play") + '</button></div>';
+    } else if (app === "blackbook") {
+      body.innerHTML = state.blackbookNotes.map(function(n) {
+        return '<div class="card"><div class="card-top"><strong>' + escapeText(n.title) + '</strong><span class="gold-badge">' + escapeText(n.category) + '</span></div><div class="body-text">' + escapeText(n.detail) + '</div></div>';
+      }).join("");
+    }
+  }
+
+  window.updateContactSearch = function(val) {
+    state.contactSearch = val;
+    saveState();
+    renderPhoneApp();
+  };
+
+  window.changeThread = function(id) {
+    state.activeThreadId = id;
+    saveState();
+    renderPhoneApp();
+  };
+
+  window.sendMsg = function() {
+    var inp = document.getElementById("textInput");
+    var text = inp && inp.value.trim();
+    if (!text) return;
+    inp.value = "";
+    var charId = state.activeThreadId;
+    var charObj = CAST.find(function(c) { return c.id === charId; }) || CAST[0];
+    state.threads[charId] = state.threads[charId] || [];
+    state.threads[charId].push({ sender: "user", text: text });
+    var reply = (charObj.samples && charObj.samples[0]) || "locked in, jay.";
+    state.threads[charId].push({ sender: "npc", text: reply });
+    saveState();
+    renderPhoneApp();
+  };
+
+  window.postNexus = function() {
+    var inp = document.getElementById("nexusInput");
+    var text = inp && inp.value.trim();
+    if (!text) return;
+    state.nexusPosts.unshift({ id: "nx_" + Date.now(), author: "JB #5", handle: "@JB5_Boulder", time: "Just now", text: text, likes: 1 });
+    saveState();
+    renderPhoneApp();
+  };
+
+  window.toggleAudio = function() {
+    isPlayingAudio = !isPlayingAudio;
+    if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
+    if (isPlayingAudio) {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.resume) audioCtx.resume();
+        var step = 0;
+        synthTimer = setInterval(function() {
+          try {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.frequency.setValueAtTime(110 * [1, 1, 1.25, 1.5][step % 4], audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.16);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.17);
+          } catch (e) {}
+          step++;
+        }, 320);
+      }
+    }
+    renderPhoneApp();
+  };
+
+  function tickClock() {
+    var el = document.getElementById("clockDisplay");
+    if (el) el.textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  }
+
+  applyLayoutMode();
+  tickClock();
+  setInterval(tickClock, 30000);
+  renderSideTab();
+  openApp(state.activeApp || "home");
+  probeRepoAssets();
+})();
 </script>
 </body>
 </html>

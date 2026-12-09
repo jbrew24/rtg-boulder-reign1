@@ -413,8 +413,8 @@
           <div class="dock">
             <button class="dock-btn active" id="dock-home" onclick="openApp('home')">Home</button>
             <button class="dock-btn" id="dock-messages" onclick="openApp('messages')">Texts</button>
+            <button class="dock-btn" id="dock-contacts" onclick="openApp('contacts')">Contacts</button>
             <button class="dock-btn" id="dock-nexus" onclick="openApp('nexus')">Nexus</button>
-            <button class="dock-btn" id="dock-blackbook" onclick="openApp('blackbook')">Blackbook</button>
           </div>
           <div class="home-indicator"></div>
         </div>
@@ -653,6 +653,9 @@ const DEFAULT_STATE = {
   bibleNotes: "Keep each character strictly in their role and lane. Never break character. Respect off-limits topics.",
   activeThreadId: "shaun",
   activeApp: "home",
+  contactSearch: "",
+  contactGroupFilter: "All",
+  selectedContactId: "",
   grid1Src: "",
   grid2Src: "",
   char19Src: "",
@@ -742,7 +745,7 @@ function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    // If localStorage hits quota due to large images, keep session state active
+    // Keep session state active if storage quota is reached
   }
 }
 
@@ -1146,13 +1149,14 @@ function resetAllState() {
 function openApp(appName) {
   state.activeApp = appName;
   saveState();
-  ["home", "messages", "nexus", "blackbook"].forEach(d => {
+  ["home", "messages", "contacts", "nexus"].forEach(d => {
     const btn = document.getElementById(`dock-${d}`);
     if (btn) btn.classList.toggle("active", d === appName);
   });
   const titles = {
     home: "RTG Phone",
     messages: "Messages",
+    contacts: "Contacts",
     nexus: "Nexus",
     snapvibe: "SnapVibe",
     shimmer: "Shimmer",
@@ -1161,6 +1165,18 @@ function openApp(appName) {
   };
   document.getElementById("phoneHeaderTitle").textContent = titles[appName] || "RTG Phone";
   renderPhoneApp();
+}
+
+function openContactThread(charId) {
+  if (!state.threads[charId]) {
+    const c = CAST.find(x => x.id === charId);
+    const starter = (c?.samples && c.samples[0]) || "yo jay, what's good?";
+    state.threads[charId] = [{ sender: "npc", text: starter }];
+  }
+  state.activeThreadId = charId;
+  state.selectedContactId = "";
+  saveState();
+  openApp("messages");
 }
 
 function renderPhoneApp() {
@@ -1184,6 +1200,11 @@ function renderPhoneApp() {
           <div class="app-icon">💬</div>
           <div class="app-name">Messages</div>
           <div class="app-sub">Cast & Coaches</div>
+        </div>
+        <div class="app-tile" onclick="openApp('contacts')">
+          <div class="app-icon">👥</div>
+          <div class="app-name">Contacts</div>
+          <div class="app-sub">Cast & Roster</div>
         </div>
         <div class="app-tile" onclick="openApp('nexus')">
           <div class="app-icon">⚡</div>
@@ -1215,6 +1236,69 @@ function renderPhoneApp() {
         <div class="card-top"><strong>Latest Film / Scouting</strong><span class="handle">BFB</span></div>
         <div class="body-text" style="font-size:12px;">${escapeText(state.blackbookNotes[0]?.detail || "Ready for film study.")}</div>
       </div>
+    `;
+  } else if (app === "contacts") {
+    const selected = CAST.find(c => c.id === state.selectedContactId);
+    if (selected) {
+      body.innerHTML = `
+        <div style="margin-bottom:8px;">
+          <button class="btn btn-sm" onclick="state.selectedContactId=''; saveState(); renderPhoneApp();">← All Contacts</button>
+        </div>
+        <div class="card">
+          <div class="row-flex" style="margin-bottom:10px;">
+            ${renderAvatarHtml(selected, "avatar-lg")}
+            <div>
+              <strong style="font-size:15px;">${escapeText(selected.name)}</strong>
+              <div class="handle">${escapeText(selected.handle)}</div>
+              <span class="gold-badge" style="margin-top:4px; display:inline-block;">${escapeText(selected.group)}</span>
+            </div>
+          </div>
+          <div class="body-text" style="font-size:12px; margin-bottom:6px;"><strong>Role:</strong> ${escapeText(selected.role)}</div>
+          <div class="body-text" style="font-size:12px; margin-bottom:6px;"><strong>Lane:</strong> ${escapeText(selected.lane)}</div>
+          <div class="body-text" style="font-size:12px; margin-bottom:6px;"><strong>Voice:</strong> ${escapeText(selected.voice)}</div>
+          <div class="body-text" style="font-size:12px; margin-bottom:10px;"><strong>Topics:</strong> ${escapeText(selected.topics)}</div>
+          <button class="btn btn-gold" onclick="openContactThread('${selected.id}')">Send Text Message</button>
+        </div>
+      `;
+      return;
+    }
+
+    const q = (state.contactSearch || "").trim().toLowerCase();
+    const grp = state.contactGroupFilter || "All";
+    const groups = ["All", ...new Set(CAST.map(c => c.group))];
+    const filtered = CAST.filter(c => {
+      const matchesGroup = grp === "All" || c.group === grp;
+      const matchesQuery = !q ||
+        c.name.toLowerCase().includes(q) ||
+        c.handle.toLowerCase().includes(q) ||
+        c.lane.toLowerCase().includes(q) ||
+        c.group.toLowerCase().includes(q);
+      return matchesGroup && matchesQuery;
+    });
+
+    body.innerHTML = `
+      <div class="card" style="padding:10px;">
+        <input type="text" placeholder="Search name, @handle, or lane..." value="${escapeAttr(state.contactSearch)}" oninput="state.contactSearch=this.value; saveState(); renderPhoneApp();" />
+        <select style="margin-bottom:0;" onchange="state.contactGroupFilter=this.value; saveState(); renderPhoneApp();">
+          ${groups.map(g => `<option value="${escapeAttr(g)}" ${g === grp ? "selected" : ""}>Group: ${escapeText(g)}</option>`).join("")}
+        </select>
+      </div>
+      <div class="meta" style="margin-bottom:8px;">Showing ${filtered.length} of ${CAST.length} cast contacts</div>
+      ${filtered.map(c => `
+        <div class="card" style="padding:10px;">
+          <div class="row-flex" style="justify-content:space-between; gap:8px;">
+            <div class="row-flex" style="cursor:pointer; min-width:0; flex:1;" onclick="state.selectedContactId='${c.id}'; saveState(); renderPhoneApp();">
+              ${renderAvatarHtml(c, "avatar-md")}
+              <div style="min-width:0;">
+                <strong style="font-size:13px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeText(c.name)}</strong>
+                <div class="handle">${escapeText(c.handle)}</div>
+                <div class="meta" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeText(c.lane)}</div>
+              </div>
+            </div>
+            <button class="btn btn-gold btn-sm" onclick="openContactThread('${c.id}')">Text</button>
+          </div>
+        </div>
+      `).join("")}
     `;
   } else if (app === "messages") {
     const threadCharacters = CAST.filter(c => state.threads[c.id]);
@@ -1502,4 +1586,157 @@ function likeNexus(id) {
 
 function createSnapVibe() {
   const tag = document.getElementById("svTag").value.trim() || "Boulder, CO";
-  const caption = document.getElementBy
+  const caption = document.getElementById("svCaption").value.trim();
+  if (!caption) return;
+  state.snapvibePosts.unshift({
+    id: "sv_" + Date.now(),
+    author: "JB #5",
+    handle: "@JB5_Boulder",
+    tag,
+    caption,
+    likes: 1,
+    comments: []
+  });
+  saveState();
+  renderPhoneApp();
+}
+
+function likeSnapVibe(id) {
+  const item = state.snapvibePosts.find(x => x.id === id);
+  if (item) { item.likes += 1; saveState(); renderPhoneApp(); }
+}
+
+function createShimmerSnap() {
+  const caption = document.getElementById("shCaption").value.trim();
+  if (!caption) return;
+  state.shimmerSnaps.unshift({
+    id: "sh_" + Date.now(),
+    sender: "JB #5",
+    handle: "@JB5_Boulder",
+    streak: 1,
+    caption,
+    seen: false
+  });
+  saveState();
+  renderPhoneApp();
+}
+
+function markShimmerSeen(id) {
+  const item = state.shimmerSnaps.find(x => x.id === id);
+  if (item) { item.seen = true; saveState(); renderPhoneApp(); }
+}
+
+function selectPulsoraTrack(idx) {
+  currentTrackIndex = idx;
+  if (isPlayingAudio) startCurrentTrack();
+  renderPhoneApp();
+}
+
+function nextPulsoraTrack() {
+  currentTrackIndex = (currentTrackIndex + 1) % state.pulsoraTracks.length;
+  if (isPlayingAudio) startCurrentTrack();
+  renderPhoneApp();
+}
+
+function togglePulsoraPlay() {
+  isPlayingAudio = !isPlayingAudio;
+  if (isPlayingAudio) startCurrentTrack();
+  else stopCurrentTrack();
+  renderPhoneApp();
+}
+
+function startCurrentTrack() {
+  stopSynth();
+  localAudioEl.pause();
+  const track = state.pulsoraTracks[currentTrackIndex];
+  if (!track) return;
+  if (track.isLocal && track.audioUrl) {
+    localAudioEl.src = track.audioUrl;
+    localAudioEl.play().catch(() => {});
+  } else {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx) return;
+    if (!audioCtx.resume) audioCtx = new AudioCtx();
+    else audioCtx.resume();
+    let step = 0;
+    const intervalMs = Math.max(220, Math.round((60 / (track.bpm || 95)) * 500));
+    synthTimer = setInterval(() => {
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = step % 4 === 0 ? "triangle" : "sine";
+        const mult = [1, 1, 1.25, 1.5][step % 4];
+        osc.frequency.setValueAtTime((track.freq || 110) * mult, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.19);
+      } catch {}
+      step++;
+    }, intervalMs);
+  }
+}
+
+function stopSynth() {
+  if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
+}
+
+function stopCurrentTrack() {
+  stopSynth();
+  localAudioEl.pause();
+}
+
+function loadLocalAudioFile(ev) {
+  const file = ev.target.files?.[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  state.pulsoraTracks.unshift({
+    id: "tr_" + Date.now(),
+    title: file.name.replace(/\.[^/.]+$/, ""),
+    artist: "Local Device Audio",
+    isLocal: true,
+    audioUrl: url
+  });
+  currentTrackIndex = 0;
+  isPlayingAudio = true;
+  startCurrentTrack();
+  renderPhoneApp();
+}
+
+function addBlackbookNote() {
+  const category = document.getElementById("bbCategory").value;
+  const title = document.getElementById("bbTitle").value.trim();
+  const detail = document.getElementById("bbDetail").value.trim();
+  if (!title || !detail) return;
+  state.blackbookNotes.unshift({
+    id: "bb_" + Date.now(),
+    category,
+    title,
+    detail
+  });
+  saveState();
+  renderPhoneApp();
+}
+
+function escapeText(str) {
+  return String(str ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
+function escapeAttr(str) {
+  return escapeText(str).replaceAll('"', "&quot;");
+}
+
+applyLayoutMode();
+updateClock();
+setInterval(updateClock, 30000);
+updateEngineBadge();
+renderSideTab();
+openApp(state.activeApp || "home");
+</script>
+</body>
+</html>

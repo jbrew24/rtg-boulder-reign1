@@ -606,12 +606,29 @@ function sliceGridCell(imgSrc, cellIndex, cacheKey, columns, rows) {
 }
 
 
-  function resolveAvatarUrl(charObj) {
-    if (!charObj) return "";
-    if (charObj.avatarSource === "single") return getEffectiveAsset("char19Src");
-    if (charObj.avatarSource === "grid2") return slice3x3Cell(getEffectiveAsset("grid2Src"), charObj.cellIndex, "g2");
-    return slice3x3Cell(getEffectiveAsset("grid1Src"), charObj.cellIndex, "g1");
+  
+function resolveAvatarUrl(charObj) {
+  if (!charObj) return "";
+
+  if (charObj.avatarSource === "grid2") {
+    return sliceGridCell(
+      getEffectiveAsset("grid2Src"),
+      charObj.cellIndex,
+      "g2",
+      3,
+      3
+    );
   }
+
+  return sliceGridCell(
+    getEffectiveAsset("grid1Src"),
+    charObj.cellIndex,
+    "g1",
+    5,
+    2
+  );
+}
+
 
   function renderAvatarHtml(charObj, sizeClass) {
     var safe = charObj || JB5_PROFILE;

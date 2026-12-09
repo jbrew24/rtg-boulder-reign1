@@ -38,58 +38,93 @@
     max-width: 1280px;
     display: grid;
     grid-template-columns: 420px 1fr;
-    gap: 20px;
+    gap: 22px;
     align-items: start;
   }
 
   @media (max-width: 980px) {
     .app-shell { grid-template-columns: 1fr; justify-items: center; }
-    .phone-frame { width: 100%; max-width: 410px; }
+    .phone-wrapper { width: 100%; max-width: 410px; }
     .side-workspace { width: 100%; max-width: 780px; }
   }
 
-  /* RTG Phone Frame */
+  /* Realistic Smartphone Shell + Side Buttons */
+  .phone-wrapper {
+    position: relative;
+    padding: 0 8px;
+  }
+
+  .hw-btn {
+    position: absolute;
+    background: linear-gradient(180deg, #3c475c, #1d2330);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  .hw-vol-up { left: 1px; top: 126px; width: 4px; height: 42px; }
+  .hw-vol-down { left: 1px; top: 178px; width: 4px; height: 42px; }
+  .hw-power { right: 1px; top: 150px; width: 4px; height: 64px; }
+
   .phone-frame {
-    background: #050608;
-    border: 2px solid #2b3344;
-    border-radius: 42px;
-    padding: 12px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(207, 184, 124, 0.18);
+    position: relative;
+    background: linear-gradient(145deg, #272f3f 0%, #090b10 48%, #1a202c 100%);
+    border: 2px solid #3c475c;
+    border-radius: 48px;
+    padding: 13px;
+    box-shadow:
+      0 28px 70px rgba(0, 0, 0, 0.85),
+      inset 0 0 0 2px #050608,
+      0 0 0 1px rgba(207, 184, 124, 0.22);
   }
 
   .phone-screen {
-    background: linear-gradient(180deg, #101622 0%, #090c12 100%);
-    border-radius: 32px;
+    position: relative;
+    background: linear-gradient(180deg, #111827 0%, #090c12 100%);
+    border-radius: 36px;
     overflow: hidden;
-    min-height: 760px;
+    min-height: 775px;
     display: flex;
     flex-direction: column;
-    border: 1px solid rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: inset 0 1px 12px rgba(255,255,255,0.06);
   }
 
   .status-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 18px 8px;
+    padding: 11px 18px 8px;
     font-size: 12px;
     font-weight: 600;
     color: var(--text);
-    background: rgba(0,0,0,0.35);
+    background: rgba(0,0,0,0.42);
   }
 
-  .notch-pill {
-    background: #000;
+  .dynamic-island {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: #020305;
     border: 1px solid rgba(255,255,255,0.12);
     border-radius: 999px;
     padding: 4px 12px;
-    font-size: 11px;
+    font-size: 10px;
+    font-weight: 700;
     color: var(--gold);
     letter-spacing: 0.4px;
+    box-shadow: inset 0 0 6px rgba(0,0,0,0.9);
+  }
+
+  .camera-lens {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #2dd4bf, #0f172a 70%);
+    border: 1px solid rgba(255,255,255,0.2);
   }
 
   .phone-header {
-    padding: 12px 16px;
+    padding: 11px 16px;
     background: rgba(16, 22, 34, 0.92);
     border-bottom: 1px solid var(--border);
     display: flex;
@@ -141,7 +176,7 @@
     flex: 1;
     padding: 14px;
     overflow-y: auto;
-    max-height: 620px;
+    max-height: 615px;
   }
 
   /* Home Screen Grid */
@@ -173,25 +208,30 @@
   }
   .app-tile:hover { transform: translateY(-2px); border-color: var(--gold); background: var(--bg-card-2); }
   .app-icon {
-    width: 40px; height: 40px;
+    width: 42px; height: 42px;
     margin: 0 auto 7px;
-    border-radius: 12px;
+    border-radius: 13px;
     display: flex; align-items: center; justify-content: center;
     font-size: 18px; font-weight: 800;
-    background: var(--gold-dim);
+    background: linear-gradient(145deg, rgba(207,184,124,0.28), rgba(207,184,124,0.08));
     color: var(--gold);
-    border: 1px solid rgba(207,184,124,0.28);
+    border: 1px solid rgba(207,184,124,0.34);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.35);
   }
   .app-name { font-size: 12px; font-weight: 700; }
   .app-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  .dock-area {
+    background: rgba(0,0,0,0.55);
+    border-top: 1px solid var(--border);
+    padding: 10px 12px 8px;
+  }
 
   .dock {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 8px;
-    padding: 10px 12px 14px;
-    background: rgba(0,0,0,0.45);
-    border-top: 1px solid var(--border);
+    margin-bottom: 8px;
   }
   .dock-btn {
     background: var(--bg-card);
@@ -205,6 +245,14 @@
     text-align: center;
   }
   .dock-btn.active { border-color: var(--gold); color: var(--gold); background: var(--gold-dim); }
+
+  .home-indicator {
+    width: 118px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.34);
+    margin: 2px auto 0;
+  }
 
   /* Cards, Feeds, Inputs */
   .card {
@@ -275,18 +323,6 @@
   }
   .tab-btn.active { background: var(--gold-dim); color: var(--gold); border-color: var(--gold); }
 
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  @media (max-width: 680px) { .grid-2 { grid-template-columns: 1fr; } }
-
-  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .chip {
-    background: rgba(255,255,255,0.05);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 4px 10px;
-    font-size: 11px;
-    color: var(--muted);
-  }
   .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
   .dot-live { background: var(--ok); }
   .dot-local { background: var(--warn); }
@@ -295,29 +331,41 @@
 <body>
 <div class="app-shell">
   <!-- RTG PHONE -->
-  <div class="phone-frame">
-    <div class="phone-screen">
-      <div class="status-bar">
-        <span id="clockDisplay">9:41 PM</span>
-        <span class="notch-pill">BOULDER • JB #5</span>
-        <span>5G • 94%</span>
-      </div>
+  <div class="phone-wrapper">
+    <div class="hw-btn hw-vol-up"></div>
+    <div class="hw-btn hw-vol-down"></div>
+    <div class="hw-btn hw-power"></div>
 
-      <div class="phone-header">
-        <div class="phone-header-title">
-          <span id="phoneHeaderTitle">RTG Phone</span>
-          <span class="gold-badge" id="weekBadge">WK 1 • CU</span>
+    <div class="phone-frame">
+      <div class="phone-screen">
+        <div class="status-bar">
+          <span id="clockDisplay">9:41 PM</span>
+          <div class="dynamic-island">
+            <span>BOULDER • JB #5</span>
+            <span class="camera-lens"></span>
+          </div>
+          <span>5G • 94%</span>
         </div>
-        <button class="btn btn-sm" id="homeBtn" onclick="openApp('home')">Home</button>
-      </div>
 
-      <div class="phone-body" id="phoneBody"></div>
+        <div class="phone-header">
+          <div class="phone-header-title">
+            <span id="phoneHeaderTitle">RTG Phone</span>
+            <span class="gold-badge" id="weekBadge">WK 1 • CU</span>
+          </div>
+          <button class="btn btn-sm" id="homeBtn" onclick="openApp('home')">Home</button>
+        </div>
 
-      <div class="dock">
-        <button class="dock-btn active" id="dock-home" onclick="openApp('home')">Home</button>
-        <button class="dock-btn" id="dock-messages" onclick="openApp('messages')">Texts</button>
-        <button class="dock-btn" id="dock-nexus" onclick="openApp('nexus')">Nexus</button>
-        <button class="dock-btn" id="dock-blackbook" onclick="openApp('blackbook')">Blackbook</button>
+        <div class="phone-body" id="phoneBody"></div>
+
+        <div class="dock-area">
+          <div class="dock">
+            <button class="dock-btn active" id="dock-home" onclick="openApp('home')">Home</button>
+            <button class="dock-btn" id="dock-messages" onclick="openApp('messages')">Texts</button>
+            <button class="dock-btn" id="dock-nexus" onclick="openApp('nexus')">Nexus</button>
+            <button class="dock-btn" id="dock-blackbook" onclick="openApp('blackbook')">Blackbook</button>
+          </div>
+          <div class="home-indicator"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -354,14 +402,14 @@ const CAST = [
     id: "shaun", name: "Shaun Gathers", handle: "@shaung12", group: "Inner Circle",
     role: "Childhood Best Friend / Business Partner (New Orleans, LA; visits for games & business; building game day experience business with Jason)",
     voice: "Casual, very chilled, brotherly, lowercase texts; calls Jason 'Jay B', 'Jay Bizzle', or 'Jay'; drops Coach Ronald Nolan throwing Gatorade on refs stories; NOLA references (bounce music, Lil Wayne, Juvenile, Canal Street, Gene's Po'boys).",
-    topics: "Next games, game day experience business ideas, CU women, Coach Sanders post-game comments, Nia Clark going to CU & lowkey crush on Jason, next hangout, working with Kiki Shelton on Crown'd.",
+    topics: "Next games, game day experience business ideas, CU women, Coach Sanders post-game comments, Nia Clark going to CU & lowkey crush on Jason, next hangout, working with Kiki Shelton on her up and coming athletic wear brand 'Crown'd'.",
     offLimits: "NIL contracts (says Jordan should handle that) or football game plans (says holla at your coaches).",
     samples: ["waaaaa, whats good jay", "imma hustla homie u kno imma handle that", "i think this is an opportunity we need to consider"],
     lane: "Best friend / Game day business / NOLA connection"
   },
   {
     id: "jordan", name: "Jordan Ellis", handle: "@jellis96", group: "Business & NIL",
-    role: "Senior NIL Agent at Crestline Sports Management; signed Jason out of Lakeview HS (first deal: local NOLA Toyota dealership). Married to Ellena Ellis with 3 sons (Jacobi, Jarvin, Joel).",
+    role: "Senior NIL Agent from Crestline Sports Management; signed Jason out of Lakeview HS (first deal: local NOLA Toyota dealership). Married to Ellena Ellis with 3 sons (Jacobi, Jarvin, Joel).",
     voice: "Calm, calculated like Barack Obama, brotherly yet mogul-minded, proper case; calls Jason 'Jay' or 'My Young Gun'; introduced Jason to Daphne Chriss.",
     topics: "NIL deals, positive PR, staying focused on school/football/financials/family/relationships, light jokes about juggling women or being shy with Daphne, Crown'd & game day business.",
     offLimits: "Football gameplans (says 'I’m not the X’s and O’s guy, you’re better off talking to Coach Prime and his guys').",
@@ -722,7 +770,7 @@ async function testLiveConnection() {
   setApiKey(key);
   document.getElementById("aiTestResult").textContent = "Testing gemini-3.8-flash...";
   try {
-    const reply = await callGeminiAPI("Reply in 5 words: ready for Boulder football.", "You are a hype sports assistant.");
+    const reply = await callGeminiAPI("Reply in 5 words: ready for Boulder football.", "You are a hype sports assistant.", key);
     document.getElementById("aiTestResult").textContent = "Live connected: " + reply;
   } catch (err) {
     document.getElementById("aiTestResult").textContent = "API error (using fallback when needed): " + err.message;
@@ -992,20 +1040,29 @@ Off-Limits / Boundaries: ${charObj.offLimits}
 Lane: ${charObj.lane}
 Season Bible: ${state.week} | ${state.opponent} | ${state.playerBio} | ${state.bibleNotes}
 Keep replies authentic, concise, and strictly in character as a text message to JB #5.`;
-      const recent = history.slice(-6).map(m => `${m.sender === "user" ? "JB #5" : charObj.name}: ${m.text}`).join("\n");
-      return await callGeminiAPI(`${recent}\nJB #5: ${userText}\n${charObj.name}:`, systemPrompt);
+      const recent = (history || [])
+        .slice(-6)
+        .map(m => `${m.sender === "user" ? "JB #5" : charObj.name}: ${m.text}`)
+        .join("\n");
+      const liveText = await callGeminiAPI(`${recent}\nJB #5: ${userText}\n${charObj.name}:`, systemPrompt, apiKey);
+      if (liveText) return liveText;
     } catch {
-      // Fall through to built-in engine
+      // Safely fall back to built-in character lines
     }
   }
-  const pool = charObj.samples && charObj.samples.length ? charObj.samples : ["locked in, jay. let's get it."];
+  const pool = Array.isArray(charObj.samples) && charObj.samples.length
+    ? charObj.samples
+    : ["locked in, jay. let's get it."];
   const pick = pool[Math.floor(Math.random() * pool.length)];
-  return `${pick} — (${charObj.name.split(" ")[0]}: "${userText.slice(0, 42)}${userText.length > 42 ? "..." : ""}")`;
+  const shortNote = userText.length > 42 ? `${userText.slice(0, 42)}...` : userText;
+  return `${pick} — (${charObj.name.split(" ")[0]}: "${shortNote}")`;
 }
 
-async function callGeminiAPI(prompt, systemInstruction) {
-  const key = getApiKey();
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(key)}`;
+async function callGeminiAPI(prompt, systemInstruction, apiKey) {
+  const key = (apiKey || getApiKey()).trim();
+  if (!key) throw new Error("Missing API key");
+  const modelName = "gemini-3.8-flash";
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(key)}`;
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -1014,10 +1071,14 @@ async function callGeminiAPI(prompt, systemInstruction) {
       contents: [{ parts: [{ text: prompt }] }]
     })
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status}`);
+  }
   const data = await res.json();
   const out = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!out) throw new Error("Empty response");
+  if (!out || !out.trim()) {
+    throw new Error("Empty response");
+  }
   return out.trim();
 }
 

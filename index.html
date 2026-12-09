@@ -563,34 +563,48 @@ var REPO_ASSETS = {
     return "";
   }
 
-  function slice3x3Cell(imgSrc, cellIndex, cacheKey) {
-    if (!imgSrc) return "";
-    var idx = Math.max(0, Math.min(8, Number(cellIndex) || 0));
-    var key = cacheKey + "_" + idx + "_" + imgSrc.slice(0, 48);
-    if (croppedGridCache[key]) return croppedGridCache[key];
 
-    var img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = function() {
-      try {
-        var col = idx % 3;
-        var row = Math.floor(idx / 3);
-        var w = img.naturalWidth / 3;
-        var h = img.naturalHeight / 3;
-        var c = document.createElement("canvas");
-        c.width = 180;
-        c.height = 180;
-        c.getContext("2d").drawImage(img, col * w, row * h, w, h, 0, 0, 180, 180);
-        croppedGridCache[key] = c.toDataURL("image/jpeg", 0.85);
-        renderPhoneApp();
-        renderSideTab();
-      } catch (e) {
-        croppedGridCache[key] = imgSrc;
-      }
-    };
-    img.src = imgSrc;
-    return "";
-  }
+function sliceGridCell(imgSrc, cellIndex, cacheKey, columns, rows) {
+  if (!imgSrc) return "";
+
+  var total = columns * rows;
+  var idx = Math.max(0, Math.min(total - 1, Number(cellIndex) || 0));
+  var key = cacheKey + "_" + idx + "_" + imgSrc.slice(0, 48);
+
+  if (croppedGridCache[key]) return croppedGridCache[key];
+
+  var img = new Image();
+  img.crossOrigin = "anonymous";
+
+  img.onload = function() {
+    try {
+      var col = idx % columns;
+      var row = Math.floor(idx / columns);
+      var w = img.naturalWidth / columns;
+      var h = img.naturalHeight / rows;
+
+      var c = document.createElement("canvas");
+      c.width = 180;
+      c.height = 180;
+
+      c.getContext("2d").drawImage(
+        img,
+        col * w, row * h, w, h,
+        0, 0, 180, 180
+      );
+
+      croppedGridCache[key] = c.toDataURL("image/jpeg", 0.85);
+      renderPhoneApp();
+      renderSideTab();
+    } catch (e) {
+      croppedGridCache[key] = imgSrc;
+    }
+  };
+
+  img.src = imgSrc;
+  return "";
+}
+
 
   function resolveAvatarUrl(charObj) {
     if (!charObj) return "";

@@ -586,12 +586,19 @@ function sliceGridCell(imgSrc, cellIndex, cacheKey, columns, rows) {
       c.width = 180;
       c.height = 180;
 
+      var scale = Math.max(180 / w, 180 / h);
+      var drawW = w * scale;
+      var drawH = h * scale;
+
+      var offsetX = (180 - drawW) / 2;
+      var offsetY = (180 - drawH) / 2;
+
       c.getContext("2d").drawImage(
         img,
         col * w, row * h, w, h,
-        0, 0, 180, 180
+        offsetX, offsetY, drawW, drawH
       );
-
+      
       croppedGridCache[key] = c.toDataURL("image/jpeg", 0.85);
       renderPhoneApp();
       renderSideTab();

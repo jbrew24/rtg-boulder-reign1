@@ -399,8 +399,8 @@
   <div class="side-workspace">
     <div class="card-top" style="margin-bottom:12px;">
       <div>
-        <h1 style="font-size:20px; color:var(--gold);">RTG Series 1: The Boulder Days — Control Room</h1>
-        <p class="meta">Repo: <code>rtg-boulder-reign1</code> • Client-side <code>localStorage</code> persistence • 19 Cast Roster Slots</p>
+        <h1 style="font-size:20px; color:var(--gold);">BOULDER REIGN • CONTROL ROOM</h1>
+        <p class="meta">Repo: <code>rtg-boulder-reign1</code> • Fresh-save workspace • Browser-based saves • 12 cast members</p>
       </div>
       <div class="meta" id="engineStatusLabel">
         <span class="status-dot dot-local"></span>Built-In Persona Engine
@@ -411,7 +411,7 @@
       <button class="tab-btn active" id="tab-ai" onclick="switchSideTab('ai')">AI & Key</button>
       <button class="tab-btn" id="tab-avatars" onclick="switchSideTab('avatars')">Avatars & Grids</button>
       <button class="tab-btn" id="tab-bible" onclick="switchSideTab('bible')">Season Bible</button>
-      <button class="tab-btn" id="tab-cast" onclick="switchSideTab('cast')">Cast (19)</button>
+      <button class="tab-btn" id="tab-cast" onclick="switchSideTab('cast')">Cast (12)</button>
       <button class="tab-btn" id="tab-backup" onclick="switchSideTab('backup')">Save / JSON</button>
     </div>
 
@@ -433,8 +433,7 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
-  var STORAGE_KEY = "rtg_boulder_reign1_state_v6";
-  var API_KEY_STORAGE = "rtg_boulder_reign1_gemini_key";
+  var STORAGE_KEY = "rtg_boulder_reign1_state_v7";
 
   
 var REPO_ASSETS = {
@@ -453,49 +452,42 @@ var REPO_ASSETS = {
   };
 
   var CAST = [
-    { id: "shaun", name: "Shaun Gathers", handle: "@shaung12", group: "Inner Circle", avatarSource: "grid1", cellIndex: 1, lane: "Best friend / Game day business / NOLA connection", samples: ["waaaaa, whats good jay", "imma hustla homie u kno imma handle that"] },
-    { id: "jordan", name: "Jordan Ellis", handle: "@jellis96", group: "Business & NIL", avatarSource: "grid1", cellIndex: 2, lane: "NIL / Brand empire / Mogul guidance", samples: ["Jay! We’re on the boards again big fella!", "You’re more than you can image my guy."] },
-    { id: "nia", name: "Nia Clark", handle: "@niaxo504", group: "Campus", avatarSource: "grid1", cellIndex: 3, lane: "CU Academics / NOLA roots / Lowkey crush", samples: ["So Superstar, you’ve been M.I.A. huh", "Okay Study Buddy you know some stuff"] },
-    { id: "hannah", name: "Hannah Jackson", handle: "@hannahbwildin619", group: "Campus", avatarSource: "grid1", cellIndex: 4, lane: "Sneakers / Hip Hop / FWB & campus code", samples: ["fasho", "U really locked in when we needed a score, Soulja Slim lol"] },
-    { id: "kiki", name: "Kiki Shelton", handle: "@kiwitdacrown", group: "Brand & Family", avatarSource: "grid1", cellIndex: 5, lane: "Crown'd Sports Activewear / Fashion / NOLA loyalty", samples: ["hey bro! I got the new Activewear fits", "ya'll tripping!"] },
-    { id: "shontay", name: "Shontay “Tay” Dinnary", handle: "@tayday247", group: "Training & Staff", avatarSource: "grid1", cellIndex: 6, lane: "Strength & conditioning / Big-sister accountability", samples: ["Up and at’em Jay!", "What’s going on in that head of yours!"] },
-    { id: "megan", name: "Megan Castillo", handle: "@MCastillo_Live", group: "Media", avatarSource: "grid1", cellIndex: 7, lane: "Buff Talk podcast / CU coverage / NOLA roots", samples: ["You did your thing against UNLV, very impressive film", "I’m definitely a fan now"] },
-    { id: "daphne", name: "Daphne Chriss", handle: "@daphtheemustang", group: "Spotlight", avatarSource: "grid1", cellIndex: 8, lane: "Hip Hop star / Luxury / Bold flirtation", samples: ["i kno dats right", "u needa be outside wit me for my show"] },
-    { id: "prime", name: "Coach Deion Sanders", handle: "@COACHPRIME", group: "CU Coaching", avatarSource: "grid2", cellIndex: 0, lane: "Head coach / Father figure / Swagger & life advice", samples: ["Truth is undefeated, #5. Go handle your business.", "You don't blink when the lights get bright."] },
-    { id: "marion", name: "Coach Brennan Marion", handle: "@CoachMarion", group: "CU Coaching", avatarSource: "grid2", cellIndex: 1, lane: "Offensive coordinator / Execution & standards", samples: ["Execution over everything. Give me clean reads and crisp timing."] },
-    { id: "nolan", name: "Coach Ronald Nolan", handle: "@CoachRNolan", group: "Mentor", avatarSource: "grid2", cellIndex: 2, lane: "Lakeview OG / Advisor & father figure", samples: ["You handled your business at Lakeview, and you handle it in Boulder."] },
-    { id: "djlagway", name: "DJ Lagway (#15)", handle: "@DJLagway15", group: "CU Roster", avatarSource: "grid2", cellIndex: 3, lane: "QB room big brother / Mental check-ins", samples: ["Just checking your head space, bro. How you feeling today?"] },
-    { id: "durham", name: "Caden Durham (#29)", handle: "@CadenDurham29", group: "CU Roster", avatarSource: "grid2", cellIndex: 4, lane: "Backfield / Louisiana connection / Breakout grind", samples: ["Boot-rep grind every day, #5. We eating when that crease opens."] },
-    { id: "laisure", name: "Corbin Laisure (#88)", handle: "@CorbinLaisure88", group: "CU Roster", avatarSource: "grid2", cellIndex: 5, lane: "TE room / Gentle giant loyalty", samples: ["I got the edge set for you, #5. Let's roll."] },
-    { id: "quentin", name: "Quentin Gibson (#6)", handle: "@QuentinGibson6", group: "CU Roster", avatarSource: "grid2", cellIndex: 6, lane: "CU Receiver Room / Routes & timing", samples: ["Throw it on time—I'm gonna be where I'm supposed to be."] },
-    { id: "quanell", name: "Quanell Farrakhan, Jr. (#14)", handle: "@QuanellFarrakhan14", group: "CU Roster", avatarSource: "grid2", cellIndex: 7, lane: "CU Receiver Room / Perimeter energy", samples: ["Give me a shot on the outside, #5—we turning the volume up!"] },
-    { id: "ernest", name: "Ernest Campbell (#4)", handle: "@ErnestCampbell4", group: "CU Roster", avatarSource: "grid2", cellIndex: 8, lane: "CU Receiver Room / Deep-ball speed threat", samples: ["Look up top when they press, #5—I'm gone!"] },
-    { id: "deijah", name: "Deijah Honeycutt", handle: "@deij4life", group: "CU Athletics • 19th Slot", avatarSource: "grid1", cellIndex: 9, lane: "CU hoops #4 / ACL comeback / Banter & modeling", samples: ["yo, y u hidin playboy", "i see u kno ball"] }
- ];
+    { id: "nolan", name: "Coach Ronald Nolan", handle: "@CoachRNolan", group: "Day One", avatarSource: "grid2", cellIndex: 2, lane: "Lakeview OG / Advisor & father figure", samples: ["You handled your business at Lakeview, and you handle it wherever you go."] },
+    { id: "shaun", name: "Shaun Gathers", handle: "@shaung12", group: "Day One", avatarSource: "grid1", cellIndex: 1, lane: "Best friend / Game day business / NOLA connection", samples: ["waaaaa, whats good jay", "imma hustla homie u kno imma handle that"] },
+    { id: "kiki", name: "Kiki Shelton", handle: "@kiwitdacrown", group: "Day One", avatarSource: "grid1", cellIndex: 5, lane: "Crown'd Sports Activewear / Fashion / NOLA loyalty", samples: ["hey bro! I got the new Activewear fits", "ya'll tripping!"] },
+    { id: "megan", name: "Megan Castillo", handle: "@MCastillo_Live", group: "Day One", avatarSource: "grid1", cellIndex: 7, lane: "Sports media / NOLA roots", samples: ["You did your thing. Very impressive film.", "I’m definitely a fan now"] },
+    { id: "nia", name: "Nia Clark", handle: "@niaxo504", group: "Day One", avatarSource: "grid1", cellIndex: 3, lane: "Academics / NOLA roots / Lowkey crush", samples: ["So Superstar, you’ve been M.I.A. huh", "Okay Study Buddy, you know some stuff"] },
+    { id: "jordan", name: "Jordan Ellis", handle: "@jellis96", group: "Day One", avatarSource: "grid1", cellIndex: 2, lane: "NIL / Brand empire / Mogul guidance", samples: ["Jay! We’re on the boards again big fella!", "You’re more than you can imagine, my guy."] },
+    { id: "prime", name: "Coach Deion Sanders", handle: "@COACHPRIME", group: "Day One", avatarSource: "grid2", cellIndex: 0, lane: "Head coach / Father figure / Swagger & life advice", samples: ["Truth is undefeated. Go handle your business.", "You don't blink when the lights get bright."] },
+    { id: "marion", name: "Coach Brennan Marion", handle: "@CoachMarion", group: "Day One", avatarSource: "grid2", cellIndex: 1, lane: "Offensive coordinator / Execution & standards", samples: ["Execution over everything. Give me clean reads and crisp timing."] },
+    { id: "hannah", name: "Hannah Jackson", handle: "@hannahbwildin619", group: "Supporting Cast", avatarSource: "grid1", cellIndex: 4, lane: "Sneakers / Hip Hop / Campus connection", samples: ["fasho", "U really locked in when we needed a score"] },
+    { id: "shontay", name: "Shontay “Tay” Dinnary", handle: "@tayday247", group: "Supporting Cast", avatarSource: "grid1", cellIndex: 6, lane: "Strength & conditioning / Big-sister accountability", samples: ["Up and at’em Jay!", "What’s going on in that head of yours!"] },
+    { id: "daphne", name: "Daphne Chriss", handle: "@daphtheemustang", group: "Supporting Cast", avatarSource: "grid1", cellIndex: 8, lane: "Music / Luxury / Bold personality", samples: ["i kno dats right", "u needa be outside wit me for my show"] },
+    { id: "deijah", name: "Deijah Honeycutt", handle: "@deij4life", group: "Supporting Cast", avatarSource: "grid1", cellIndex: 9, lane: "College hoops / ACL comeback / Banter & modeling", samples: ["yo, y u hidin playboy?", "i see u kno ball"] }
+  ];
 
   var DEFAULT_STATE = {
     layoutMode: "split",
-    week: "Week 1 • CU Buffaloes",
-    opponent: "Colorado State / Big 12 Opener",
-    playerBio: "JB #5 — QB/Playmaker from Lakeview (New Orleans, LA) at Colorado University.",
+    week: "Preseason • New RTG Save",
+    opponent: "Awaiting your new schedule",
+    playerBio: "JB #5 — QB/Playmaker from New Orleans, Louisiana. New chapter loading.",
     activeThreadId: "shaun",
     activeApp: "home",
     contactSearch: "",
     grid1Src: "",
     grid2Src: "",
         threads: {
-      shaun: [{ sender: "npc", text: "waaaaa, whats good jay. u locked in for boulder this week?" }],
-      jordan: [{ sender: "npc", text: "Jay! We’re on the boards again big fella!" }],
-      nia: [{ sender: "npc", text: "So Superstar, you’ve been M.I.A. in CS class huh?" }],
-      hannah: [{ sender: "npc", text: "fasho... u gotta peep the new drops i posted" }],
-      kiki: [{ sender: "npc", text: "hey bro! I got the new Crown’d Activewear fits!" }],
-      shontay: [{ sender: "npc", text: "Up and at’em Jay! Training is at 7 sharp." }],
-      megan: [{ sender: "npc", text: "The Kid from Back Home! Ready for Buff Talk?" }],
-      daphne: [{ sender: "npc", text: "u needa be outside wit me for my show, My QB1" }],
-      deijah: [{ sender: "npc", text: "yo, y u hidin playboy? i see u kno ball" }]
+      shaun: [{ sender: "npc", text: "waaaaa, whats good jay. New chapter, same day-one energy." }],
+      jordan: [{ sender: "npc", text: "Jay! New chapter. Let's build something bigger." }],
+      nia: [{ sender: "npc", text: "So Superstar, ready for a fresh start?" }],
+      kiki: [{ sender: "npc", text: "hey bro! New chapter deserves a fresh look." }],
+      megan: [{ sender: "npc", text: "Welcome to a new season. I'm ready for the story." }],
+      nolan: [{ sender: "npc", text: "New chapter, same standard. Stay grounded and handle your business." }],
+      prime: [{ sender: "npc", text: "New beginning. Same expectations. Go earn it." }],
+      marion: [{ sender: "npc", text: "Fresh slate. Now let's get to work." }]
     },
     nexusPosts: [
-      { id: "nx1", author: "Shaun Gathers", handle: "@shaung12", time: "12m", text: "bout to pull up to boulder soon jay b", likes: 48 }
+      { id: "nx1", author: "Shaun Gathers", handle: "@shaung12", time: "12m", text: "new chapter loading. stay tuned, jay b.", likes: 48 }
     ],
     snapvibePosts: [
       { id: "sv1", author: "Daphne Chriss", handle: "@daphtheemustang", tag: "VIP Lounge", caption: "front row energy only 💎✨", likes: 340 }
@@ -523,7 +515,19 @@ var REPO_ASSETS = {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return cloneData(DEFAULT_STATE);
-      return Object.assign(cloneData(DEFAULT_STATE), JSON.parse(raw) || {});
+      var saved = JSON.parse(raw) || {};
+      var loaded = Object.assign(cloneData(DEFAULT_STATE), saved);
+      loaded.threads = loaded.threads && typeof loaded.threads === "object" ? loaded.threads : {};
+      Object.keys(loaded.threads).forEach(function(id) {
+        if (!CAST.some(function(person) { return person.id === id; })) delete loaded.threads[id];
+      });
+      if (!loaded.threads[loaded.activeThreadId]) loaded.activeThreadId = "shaun";
+      if (!Array.isArray(loaded.nexusPosts)) loaded.nexusPosts = cloneData(DEFAULT_STATE.nexusPosts);
+      if (!Array.isArray(loaded.snapvibePosts)) loaded.snapvibePosts = cloneData(DEFAULT_STATE.snapvibePosts);
+      if (!Array.isArray(loaded.shimmerSnaps)) loaded.shimmerSnaps = cloneData(DEFAULT_STATE.shimmerSnaps);
+      if (!Array.isArray(loaded.pulsoraTracks)) loaded.pulsoraTracks = cloneData(DEFAULT_STATE.pulsoraTracks);
+      if (!Array.isArray(loaded.blackbookNotes)) loaded.blackbookNotes = cloneData(DEFAULT_STATE.blackbookNotes);
+      return loaded;
     } catch (e) {
       return cloneData(DEFAULT_STATE);
     }
@@ -691,35 +695,30 @@ function resolveAvatarUrl(charObj) {
     var el = document.getElementById("sideTabContent");
     if (!el) return;
     if (activeSideTab === "ai") {
-      var key = localStorage.getItem(API_KEY_STORAGE) || "";
-      el.innerHTML = '<div class="card"><strong>LIVE AI ENGINE (OPTIONAL)</strong><p class="meta" style="margin:6px 0 10px;">Works out-of-the-box with built-in persona replies. Any Gemini key stays in your browser localStorage.</p>' +
-        '<input type="password" id="geminiKeyInput" placeholder="AIzaSy... (Optional Gemini Key)" value="' + escapeAttr(key) + '" />' +
-        '<button class="btn btn-gold" onclick="saveKey()">Save Key Locally</button></div>';
+      el.innerHTML = '<div class="card"><strong>BUILT-IN PERSONA ENGINE</strong><p class="meta" style="margin:6px 0 10px;">Character profiles and starter replies are active in this fresh build. External AI conversations are not connected yet, so no API key is needed.</p><div class="meta"><span class="status-dot dot-local"></span>Local mode • No external key stored</div></div>';
     
 } else if (activeSideTab === "avatars") {
-  el.innerHTML = '<div class="card"><strong>19 Portraits • 2 Grids</strong>' +
+  el.innerHTML = '<div class="card"><strong>12 Cast Portraits • 2 Grids</strong>' +
     '<p class="meta" style="margin:4px 0 10px;">Auto-loads <code>./grid-1.jpeg</code> and <code>./grid-2.jpeg</code> from your repo, or upload custom overrides below.</p>' +
-    '<div class="grid-2"><div class="card" style="margin-bottom:0;"><strong>Grid 1 (5×2 • 10 portraits)</strong><input type="file" accept="image/*" onchange="uploadAsset(event, \'grid1Src\')" style="margin-top:6px;margin-bottom:0;" /></div>' +
-    '<div class="card" style="margin-bottom:0;"><strong>Grid 2 (3×3 • 9 portraits)</strong><input type="file" accept="image/*" onchange="uploadAsset(event, \'grid2Src\')" style="margin-top:6px;margin-bottom:0;" /></div></div></div>';
+    '<div class="grid-2"><div class="card" style="margin-bottom:0;"><strong>Grid 1 (5×2 • up to 10 portraits)</strong><input type="file" accept="image/*" onchange="uploadAsset(event, \'grid1Src\')" style="margin-top:6px;margin-bottom:0;" /></div>' +
+    '<div class="card" style="margin-bottom:0;"><strong>Grid 2 (3×3 • up to 9 portraits)</strong><input type="file" accept="image/*" onchange="uploadAsset(event, \'grid2Src\')" style="margin-top:6px;margin-bottom:0;" /></div></div></div>';
     } else if (activeSideTab === "bible") {
       el.innerHTML = '<div class="card"><strong>Season Bible</strong>' +
         '<input type="text" id="bibleWeek" value="' + escapeAttr(state.week) + '" style="margin-top:8px;" />' +
         '<input type="text" id="bibleOpponent" value="' + escapeAttr(state.opponent) + '" />' +
         '<button class="btn btn-gold" onclick="saveBible()">Save</button></div>';
     } else if (activeSideTab === "cast") {
-      el.innerHTML = CAST.map(function(c) {
+      el.innerHTML = '<div class="card"><strong>THE DAY ONES</strong><p class="meta" style="margin:5px 0 0;">Eight familiar faces anchor the new chapter. Supporting characters can grow into the story as the new RTG roster takes shape.</p></div>' + CAST.map(function(c) {
         return '<div class="card"><div class="row-flex">' + renderAvatarHtml(c, "avatar-md") +
-          '<div><strong>' + escapeText(c.name) + '</strong><div class="handle">' + escapeText(c.handle) + '</div><div class="meta">' + escapeText(c.lane) + '</div></div></div></div>';
+          '<div><strong>' + escapeText(c.name) + '</strong><div class="handle">' + escapeText(c.handle) + '</div><div class="gold-badge" style="display:inline-block;margin:4px 0;">' + escapeText(c.group) + '</div><div class="meta">' + escapeText(c.lane) + '</div></div></div></div>';
       }).join("");
     } else {
-      el.innerHTML = '<div class="card"><strong>Save Data</strong><div style="margin-top:8px;"><button class="btn" onclick="resetState()">Reset Default State</button></div></div>';
+      el.innerHTML = '<div class="card"><strong>BACKUP & RESTORE</strong><p class="meta" style="margin:6px 0 10px;">Your phone data is saved in this browser. Export a backup before switching devices or clearing browser data.</p>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"><button class="btn btn-gold" onclick="exportBackup()">Export Backup</button><label class="btn" for="backupFileInput" style="display:inline-flex;align-items:center;cursor:pointer;">Import Backup</label><input id="backupFileInput" type="file" accept="application/json,.json" onchange="importBackup(event)" style="display:none;" /></div>' +
+        '<div class="meta" style="margin-bottom:10px;">Fresh build • Save version 7 • 12 cast members</div><button class="btn" onclick="resetState()">Reset Fresh State</button></div>';
     }
   }
 
-  window.saveKey = function() {
-    var inp = document.getElementById("geminiKeyInput");
-    if (inp) localStorage.setItem(API_KEY_STORAGE, inp.value.trim());
-  };
 
   window.uploadAsset = function(ev, field) {
     var file = ev.target.files && ev.target.files[0];
@@ -728,7 +727,7 @@ function resolveAvatarUrl(charObj) {
     reader.onload = function() {
       var img = new Image();
       img.onload = function() {
-        var maxSide = field === 960;
+        var maxSide = 960;
         var scale = Math.min(1, maxSide / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
         var c = document.createElement("canvas");
         c.width = Math.max(1, Math.round((img.naturalWidth || maxSide) * scale));
@@ -752,10 +751,65 @@ function resolveAvatarUrl(charObj) {
   };
 
   window.resetState = function() {
+    if (!window.confirm("Reset the J88 to its fresh starting state? This replaces the current browser save. Export a backup first if you want to keep it.")) return;
     state = cloneData(DEFAULT_STATE);
     saveState();
     applyLayoutMode();
+    switchSideTab("ai");
     openApp("home");
+  };
+
+  window.exportBackup = function() {
+    var payload = {
+      app: "LowTech J88: Midnight Edition",
+      version: 7,
+      exportedAt: new Date().toISOString(),
+      state: state
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = "lowtech-j88-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  window.importBackup = function(ev) {
+    var file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function() {
+      try {
+        var parsed = JSON.parse(reader.result);
+        var incoming = parsed && parsed.state ? parsed.state : parsed;
+        if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) {
+          throw new Error("That file does not contain a valid J88 backup.");
+        }
+        if (!window.confirm("Restore this backup? It will replace the current J88 browser save.")) {
+          ev.target.value = "";
+          return;
+        }
+        var restored = Object.assign(cloneData(DEFAULT_STATE), incoming);
+        restored.threads = restored.threads && typeof restored.threads === "object" ? restored.threads : {};
+        Object.keys(restored.threads).forEach(function(id) {
+          if (!CAST.some(function(person) { return person.id === id; })) delete restored.threads[id];
+        });
+        if (!restored.threads[restored.activeThreadId]) restored.activeThreadId = "shaun";
+        state = restored;
+        saveState();
+        applyLayoutMode();
+        renderSideTab();
+        openApp("home");
+        window.alert("Backup restored.");
+      } catch (err) {
+        window.alert("Could not restore that backup. Please choose a J88 JSON backup file.");
+      }
+      ev.target.value = "";
+    };
+    reader.readAsText(file);
   };
 
   window.openApp = function(appName) {
@@ -799,14 +853,20 @@ function resolveAvatarUrl(charObj) {
 if (app === "home") {
   body.innerHTML =
     '<div class="hero-banner" style="background:linear-gradient(145deg,#080B12,#151D2D 65%,#101522);border:1px solid rgba(212,175,90,.45);border-radius:18px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.3);">' +
-      '<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">' +
-        '<div style="width:52px;height:52px;min-width:52px;border:1px solid #D4AF5A;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#171E2B,#080B12);box-shadow:inset 0 0 12px rgba(45,156,255,.12),0 0 12px rgba(212,175,90,.12);">' +
-'<svg viewBox="0 0 52 52" width="38" height="38" xmlns="http://www.w3.org/2000/svg">' +
-'<path d="M9 8 H17 V34 H30 V42 H9 Z" fill="#D4AF5A" stroke="#F3D58A" stroke-width=".6"/>' +
-'<path d="M19 8 H44 V16 H35 V42 H27 V16 H19 Z" fill="#D4AF5A" stroke="#2D9CFF" stroke-width=".7"/>' +
-'</svg></div>' +
-          '<div style="font-size:19px;font-weight:800;letter-spacing:2px;color:#F3E8C8;">LOWTECH</div>' +
-          '<div style="font-size:9px;letter-spacing:2px;color:#D4AF5A;margin-top:3px;">J88 • MIDNIGHT EDITION</div>' +
+      '<div style="display:flex;align-items:center;gap:13px;margin-bottom:14px;">' +
+        '<div style="width:58px;height:58px;min-width:58px;border:1px solid rgba(212,175,90,.8);border-radius:17px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#202838 0%,#080B12 78%);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 18px rgba(45,156,255,.09),0 5px 16px rgba(0,0,0,.38);">' +
+          '<svg viewBox="0 0 64 64" width="47" height="47" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LowTech LT monogram">' +
+            '<defs><linearGradient id="ltGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8E6AC"/><stop offset=".48" stop-color="#D4AF5A"/><stop offset="1" stop-color="#9E7936"/></linearGradient></defs>' +
+            '<rect x="5.5" y="5.5" width="53" height="53" rx="13" fill="none" stroke="url(#ltGold)" stroke-opacity=".72"/>' +
+            '<path d="M17 16 V47 H31" fill="none" stroke="url(#ltGold)" stroke-width="3.1" stroke-linecap="square"/>' +
+            '<path d="M30 17 H48 M39 17 V47" fill="none" stroke="url(#ltGold)" stroke-width="3.1" stroke-linecap="square"/>' +
+            '<path d="M13 52 H51" stroke="#2D9CFF" stroke-opacity=".72" stroke-width="1"/>' +
+          '</svg>' +
+        '</div>' +
+        '<div style="min-width:0;">' +
+          '<div style="font-family:Georgia,serif;font-size:21px;font-weight:700;letter-spacing:3.2px;color:#F3E8C8;line-height:1.1;">LOWTECH</div>' +
+          '<div style="font-size:8px;letter-spacing:2.35px;color:#D4AF5A;margin-top:6px;">J88&nbsp; / &nbsp;MIDNIGHT EDITION</div>' +
+          '<div style="height:1px;width:86px;background:linear-gradient(90deg,#D4AF5A,rgba(45,156,255,.65),transparent);margin-top:7px;"></div>' +
         '</div>' +
       '</div>' +
       '<div style="height:1px;background:linear-gradient(90deg,#D4AF5A,rgba(212,175,90,.08));margin-bottom:13px;"></div>' +
@@ -817,7 +877,7 @@ if (app === "home") {
       '</div>' +
       '<p style="color:#AEBBD0;font-size:11px;margin:8px 0 0;">Your season. Your people. Your world.</p>' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:13px;font-size:9px;letter-spacing:1px;color:#D4AF5A;">' +
-        '<span>● SYSTEM ONLINE</span><span>CU • QB #5</span>' +
+        '<span>● SYSTEM ONLINE</span><span>QB #5 • NEW CHAPTER</span>' +
       '</div>' +
     '</div>' +
     '<div class="app-grid">' +

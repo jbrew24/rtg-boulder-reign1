@@ -785,20 +785,38 @@ function resolveAvatarUrl(charObj) {
     if (!body) return;
     var app = state.activeApp;
 
-    if (app === "home") {
-      body.innerHTML =
-        '<div class="hero-banner"><div class="row-flex" style="margin-bottom:6px;">' + renderAvatarHtml(JB5_PROFILE, "avatar-md") +
-        '<div><h2>RTG Series 1: The Boulder Days</h2><div class="meta">' + escapeText(state.week) + ' • ' + escapeText(state.opponent) + '</div></div></div>' +
-        '<p>JB #5 Companion Phone • Tap any app to jump in.</p></div>' +
-        '<div class="app-grid">' +
-        '<div class="app-tile" onclick="openApp(\'messages\')"><div class="app-icon">💬</div><div class="app-name">Messages</div><div class="app-sub">Cast & Coaches</div></div>' +
-        '<div class="app-tile" onclick="openApp(\'contacts\')"><div class="app-icon">👥</div><div class="app-name">Contacts</div><div class="app-sub">Cast & Roster</div></div>' +
-        '<div class="app-tile" onclick="openApp(\'nexus\')"><div class="app-icon">⚡</div><div class="app-name">Nexus</div><div class="app-sub">Live Feed</div></div>' +
-        '<div class="app-tile" onclick="openApp(\'snapvibe\')"><div class="app-icon">📸</div><div class="app-name">SnapVibe</div><div class="app-sub">Visuals</div></div>' +
-        '<div class="app-tile" onclick="openApp(\'shimmer\')"><div class="app-icon">✨</div><div class="app-name">Shimmer</div><div class="app-sub">Snaps</div></div>' +
-        '<div class="app-tile" onclick="openApp(\'pulsora\')"><div class="app-icon">🎧</div><div class="app-name">Pulsora</div><div class="app-sub">Audio</div></div>' +
-        '<div class="app-tile" onclick="openApp(\'blackbook\')"><div class="app-icon">📓</div><div class="app-name">Blackbook</div><div class="app-sub">Playbook</div></div>' +
-        '</div>';
+    
+if (app === "home") {
+  body.innerHTML =
+    '<div class="hero-banner" style="background:linear-gradient(145deg,#080B12,#151D2D 65%,#101522);border:1px solid rgba(212,175,90,.45);border-radius:18px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.3);">' +
+      '<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">' +
+        '<div style="width:52px;height:52px;min-width:52px;border:1px solid #D4AF5A;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#111722;color:#D4AF5A;font-size:22px;font-weight:800;letter-spacing:-2px;">LT</div>' +
+        '<div>' +
+          '<div style="font-size:19px;font-weight:800;letter-spacing:2px;color:#F3E8C8;">LOWTECH</div>' +
+          '<div style="font-size:9px;letter-spacing:2px;color:#D4AF5A;margin-top:3px;">J88 • MIDNIGHT EDITION</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="height:1px;background:linear-gradient(90deg,#D4AF5A,rgba(212,175,90,.08));margin-bottom:13px;"></div>' +
+      '<div class="row-flex" style="margin-bottom:8px;">' +
+        renderAvatarHtml(JB5_PROFILE, "avatar-md") +
+        '<div><h2 style="margin:0;color:#F3E8C8;">BOULDER REIGN</h2>' +
+        '<div class="meta">' + escapeText(state.week) + ' • ' + escapeText(state.opponent) + '</div></div>' +
+      '</div>' +
+      '<p style="color:#AEBBD0;font-size:11px;margin:8px 0 0;">Your season. Your people. Your world.</p>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:13px;font-size:9px;letter-spacing:1px;color:#D4AF5A;">' +
+        '<span>● SYSTEM ONLINE</span><span>CU • QB #5</span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="app-grid">' +
+    '<div class="app-tile" onclick="openApp(\'messages\')"><div class="app-icon">💬</div><div class="app-name">Messages</div><div class="app-sub">Cast & Coaches</div></div>' +
+    '<div class="app-tile" onclick="openApp(\'contacts\')"><div class="app-icon">👥</div><div class="app-name">Contacts</div><div class="app-sub">Cast & Roster</div></div>' +
+    '<div class="app-tile" onclick="openApp(\'nexus\')"><div class="app-icon">⚡</div><div class="app-name">Nexus</div><div class="app-sub">Live Feed</div></div>' +
+    '<div class="app-tile" onclick="openApp(\'snapvibe\')"><div class="app-icon">📸</div><div class="app-name">SnapVibe</div><div class="app-sub">Visuals</div></div>' +
+    '<div class="app-tile" onclick="openApp(\'shimmer\')"><div class="app-icon">✨</div><div class="app-name">Shimmer</div><div class="app-sub">Snaps</div></div>' +
+    '<div class="app-tile" onclick="openApp(\'pulsora\')"><div class="app-icon">🎧</div><div class="app-name">Pulsora</div><div class="app-sub">Audio</div></div>' +
+    '<div class="app-tile" onclick="openApp(\'blackbook\')"><div class="app-icon">📓</div><div class="app-name">Blackbook</div><div class="app-sub">Playbook</div></div>' +
+    '</div>';
+
     } else if (app === "contacts") {
       var q = (state.contactSearch || "").trim().toLowerCase();
       var list = CAST.filter(function(c) {

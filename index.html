@@ -382,8 +382,34 @@
   }
 
 </style>
+
+<meta name="theme-color" content="#07090d" />
+<meta name="description" content="LowTech J88 — Midnight Edition. Your Boulder Reign companion phone." />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="LowTech J88" />
+<meta name="mobile-web-app-capable" content="yes" />
 </head>
 <body>
+<div id="lowtechSplash" aria-label="LowTech J88 loading">
+  <img src="./icons/icon-512.png" alt="LowTech LT logo" />
+  <div class="splash-wordmark">LOWTECH</div>
+  <div class="splash-tagline">J88 • MIDNIGHT EDITION</div>
+  <div class="splash-loader"></div>
+</div>
+<style>
+#lowtechSplash{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 42%,#111b2c 0%,#05070b 62%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#e8c779;animation:splashOut .65s ease 1.65s forwards;pointer-events:none}
+#lowtechSplash img{width:min(76vw,330px);height:auto;filter:drop-shadow(0 0 24px rgba(45,156,255,.18))}
+#lowtechSplash .splash-wordmark{font-size:clamp(24px,6vw,38px);letter-spacing:.28em;font-weight:500;margin-top:8px;text-shadow:0 0 18px rgba(207,184,124,.35)}
+#lowtechSplash .splash-tagline{font-size:10px;letter-spacing:.42em;color:#b9c2d0;margin-top:12px}
+#lowtechSplash .splash-loader{width:100px;height:2px;background:linear-gradient(90deg,#cfb87c,#249dff);margin-top:26px;box-shadow:0 0 12px rgba(45,156,255,.5)}
+@keyframes splashOut{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#lowtechSplash{animation:none;display:none}}
+</style>
+
 <div class="app-shell" id="appShell">
   <div class="phone-wrapper">
     <div class="hw-btn hw-vol-up"></div>
@@ -1001,6 +1027,16 @@
   openApp(state.activeApp || "home");
   probeRepoAssets();
 })();
+</script>
+
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function (err) {
+      console.warn("LowTech offline setup unavailable:", err);
+    });
+  });
+}
 </script>
 </body>
 </html>

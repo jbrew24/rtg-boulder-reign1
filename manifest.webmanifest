@@ -1,7 +1,7 @@
 {
-  "name": "LowTech J88 \u2014 Midnight Edition",
+  "name": "LowTech J88 — Midnight Edition",
   "short_name": "LowTech J88",
-  "description": "Your Boulder Reign companion phone.",
+  "description": "One device. Every career. Every story.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

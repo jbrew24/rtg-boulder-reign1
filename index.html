@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>RTG Phone — Series 1: The Boulder Days (JB #5)</title>
+<title>LowTech J88 — Sports Life Hub</title>
 <style>
   :root {
     --bg-dark: #07090d;
@@ -381,10 +381,89 @@
     box-shadow: 0 0 10px rgba(45,156,255,0.16);
   }
 
+
+/* LOWTECH J88 — GLASS INTERFACE FOUNDATION (v2) */
+:root {
+  --bg-panel: rgba(15, 23, 38, 0.68);
+  --bg-card: rgba(24, 36, 56, 0.58);
+  --bg-card-2: rgba(35, 52, 77, 0.66);
+  --gold: #d8bd78;
+  --gold-dim: rgba(216, 189, 120, 0.14);
+  --blue: #49baff;
+  --border: rgba(190, 220, 255, 0.16);
+}
+body {
+  background:
+    radial-gradient(ellipse at 16% 8%, rgba(34, 111, 174, .25), transparent 36%),
+    radial-gradient(ellipse at 86% 24%, rgba(190, 158, 91, .12), transparent 32%),
+    linear-gradient(145deg, #05070c 0%, #0a1220 52%, #05070c 100%);
+}
+.phone-frame {
+  background: linear-gradient(145deg, rgba(92,112,143,.72), #080c14 48%, rgba(35,53,77,.88));
+  border-color: rgba(164, 194, 230, .34);
+  box-shadow: 0 30px 90px rgba(0,0,0,.78), 0 0 42px rgba(48,157,255,.10), inset 0 0 0 2px #050608;
+}
+.phone-screen {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(61,132,190,.16), transparent 44%),
+    linear-gradient(180deg, rgba(15,25,42,.94), rgba(5,9,16,.98));
+  border-color: rgba(202,225,255,.18);
+  backdrop-filter: blur(24px) saturate(135%);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+}
+.status-bar, .phone-header, .dock-area {
+  background: rgba(7, 13, 23, .54);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+.dynamic-island {
+  background: rgba(0, 3, 9, .82);
+  border-color: rgba(91, 183, 255, .24);
+  box-shadow: 0 0 18px rgba(44, 157, 255, .10);
+}
+.hero-banner, .card, .app-tile, .side-workspace {
+  background: linear-gradient(145deg, rgba(39, 59, 87, .58), rgba(12, 20, 34, .72));
+  border-color: rgba(190, 220, 255, .16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.055), 0 12px 28px rgba(0,0,0,.16);
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+}
+.app-tile { transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.app-tile:hover {
+  border-color: rgba(73,186,255,.58);
+  box-shadow: 0 0 22px rgba(45,157,255,.14), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.app-icon {
+  background: linear-gradient(145deg, rgba(73,186,255,.22), rgba(216,189,120,.13));
+  border-color: rgba(111,196,255,.28);
+  color: #b9e5ff;
+  box-shadow: 0 0 18px rgba(51,163,255,.09);
+}
+.btn:focus-visible, .dock-btn:focus-visible, .app-tile:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+.btn-gold { background: linear-gradient(135deg, #e4cd91, #c5a85e); }
+.bubble.npc { background: rgba(39, 57, 82, .72); }
+input, textarea, select {
+  background: rgba(4, 10, 19, .72);
+  border-color: rgba(190,220,255,.17);
+}
+@media (max-width: 520px) {
+  body { padding: 8px 5px; }
+  .phone-wrapper { padding: 0 3px; }
+  .phone-frame { padding: 9px; border-radius: 40px; }
+  .phone-screen { border-radius: 31px; }
+  .phone-body { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
 </style>
 
 <meta name="theme-color" content="#07090d" />
-<meta name="description" content="LowTech J88 — Midnight Edition. Your Boulder Reign companion phone." />
+<meta name="description" content="LowTech J88 — Midnight Edition. One device. Every career. Every story." />
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
@@ -456,8 +535,8 @@
   <div class="side-workspace">
     <div class="card-top" style="margin-bottom:12px;">
       <div>
-        <h1 style="font-size:20px; color:var(--gold);">RTG Series 1: The Boulder Days — Control Room</h1>
-        <p class="meta">Repo: <code>rtg-boulder-reign1</code> • Client-side <code>localStorage</code> persistence • 12 Cast Members</p>
+        <h1 style="font-size:20px; color:var(--gold);">LowTech J88 — Sports Life OS</h1>
+        <p class="meta">Active story: <strong>Boulder Reign</strong> • Client-side save data • 12 Cast Members</p>
       </div>
       <div class="meta" id="engineStatusLabel">
         <span class="status-dot dot-local"></span>Built-In Persona Engine
@@ -494,9 +573,8 @@
   var API_KEY_STORAGE = "rtg_boulder_reign1_gemini_key";
 
   var REPO_ASSETS = {
-    grid1Src: "./grid-1.jpg",
-    grid2Src: "./grid-2.jpg",
-    char19Src: "./dh4headshot.jpeg"
+    grid1Src: "./grid-1.jpeg",
+    grid2Src: "./grid-2.jpeg"
   };
 
   var JB5_PROFILE = {
@@ -719,11 +797,11 @@
     } else if (activeSideTab === "avatars") {
       var featuredPortrait = CAST.find(function(c) { return c.id === "deijah"; }) || CAST[CAST.length - 1];
       el.innerHTML = '<div class="card"><strong>Two 3×3 Grids + Featured Portrait</strong>' +
-        '<p class="meta" style="margin:4px 0 10px;">Auto-loads <code>./grid-1.jpg</code>, <code>./grid-2.jpg</code>, and <code>./dh4headshot.jpeg</code> from your repo, or upload custom overrides below.</p>' +
+        '<p class="meta" style="margin:4px 0 10px;">Auto-loads <code>./grid-1.jpeg</code> and <code>./grid-2.jpeg</code> from your repo, or upload custom overrides below.</p>' +
         '<div class="grid-2"><div class="card" style="margin-bottom:0;"><strong>Grid 1 (3×3)</strong><input type="file" accept="image/*" onchange="uploadAsset(event, \'grid1Src\')" style="margin-top:6px;margin-bottom:0;" /></div>' +
         '<div class="card" style="margin-bottom:0;"><strong>Grid 2 (3×3)</strong><input type="file" accept="image/*" onchange="uploadAsset(event, \'grid2Src\')" style="margin-top:6px;margin-bottom:0;" /></div></div>' +
         '<div class="card" style="margin-top:10px;margin-bottom:0;"><div class="row-flex">' + renderAvatarHtml(featuredPortrait, "avatar-lg") +
-        '<div><strong>Featured Portrait (dh4headshot.jpeg)</strong><div class="meta">' + escapeText(featuredPortrait.name) + '</div></div></div>' +
+        '<div><strong>Featured Portrait</strong><div class="meta">' + escapeText(featuredPortrait.name) + '</div></div></div>' +
         '<input type="file" accept="image/*" onchange="uploadAsset(event, \'char19Src\')" style="margin-top:8px;margin-bottom:0;" /></div></div>';
     } else if (activeSideTab === "bible") {
       el.innerHTML = '<div class="card"><strong>Season Bible</strong>' +
@@ -848,7 +926,7 @@
       if (btn) btn.classList.toggle("active", d === appName);
     });
     var titles = {
-      home: "RTG Phone",
+      home: "Sports Life Hub",
       messages: "Messages",
       contacts: "Contacts",
       nexus: "Nexus",

@@ -1,7 +1,8 @@
-const CACHE_NAME = "lowtech-j88-shell-v7";
+const CACHE_NAME = "lowtech-j88-shell-v8-glass";
 const APP_SHELL = [
   "./",
   "./index.html",
+  "./glass.css",
   "./manifest.webmanifest",
   "./grid-1.jpeg",
   "./grid-2.jpeg",

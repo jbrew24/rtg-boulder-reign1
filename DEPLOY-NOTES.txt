@@ -1,24 +1,19 @@
-LOWTECH J88 — DEVELOPMENT BUILD v2
-
-This package is a complete replacement snapshot for the GitHub Pages development branch.
+LOWTECH J88 — DEVELOPMENT BUILD v3
 
 WHAT CHANGED
-- Added the first glass-first visual layer for the J88 phone interface.
-- Updated the product title and description to Sports Life Hub / Sports Life OS language.
-- Corrected the bundled contact-grid image paths to the actual .jpeg filenames.
-- Removed the broken automatic reference to a portrait file that is not present in this repository. The existing portrait upload control remains available.
-- Updated the service worker cache to lowtech-j88-shell-v2 and added the existing image assets to its offline shell.
-- Updated the PWA manifest description.
-- Preserved the existing Boulder Reign story data, apps, contacts, and browser-local save behavior.
+- Corrected portrait-grid slicing: grid-1.jpeg is a 5-column x 2-row sheet, not a 3x3 sheet. This was the cause of combined Jason/Shaun profile images.
+- Kept grid-2.jpeg on its correct 3x3 layout for the coaching/player portraits.
+- Improved portrait crop resolution to reduce soft-looking contact photos.
+- Set the phone-only view as the default so the developer workspace is hidden during normal use. The existing Show Controls / Phone Only toggle remains available.
+- Bumped the service-worker cache to lowtech-j88-shell-v3 so browsers can refresh the updated files.
+- Preserved the existing story data key and all current app content.
 
-UPLOAD NOTES
-1. In GitHub, open the rtg-boulder-reign1 repository and switch to the development branch.
-2. Download or keep a backup of the current branch before replacing files.
-3. Extract this ZIP on your computer.
-4. Upload the CONTENTS of the rtg-boulder-reign1-development folder to the repository root on development, allowing the updated files to replace the old versions.
-5. Keep the existing folder structure, especially the icons folder.
-6. Commit the changes to development only. Do not merge or upload to main.
+UPLOAD
+1. Open the GitHub repository and select the development branch.
+2. Extract this ZIP.
+3. Upload the CONTENTS of the project folder to the repository root, keeping the icons folder.
+4. Commit the changes to development only. Do not touch main.
 
 IMPORTANT
-- This build does not yet implement the full multi-story Story Manager or autonomous world engine. It is the first interface/PWA foundation update.
-- Existing story data is stored in each browser's localStorage. Do not clear browser data when testing. Export a JSON backup from the existing Save / JSON control before major changes if you want an extra safety copy.
+- This is a replacement project snapshot. Existing story data is stored in browser localStorage; do not clear browser data.
+- The multi-story Story Manager and fully autonomous world engine are not yet implemented.

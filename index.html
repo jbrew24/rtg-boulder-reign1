@@ -1159,12 +1159,13 @@ input, textarea, select {
           throw new Error("The story file is missing required career data.");
         }
 
-        if (
+                if (
           !incoming.snapshot.threads ||
           typeof incoming.snapshot.threads !== "object" ||
           Array.isArray(incoming.snapshot.threads)
         ) {
-
+          throw new Error("The story's message data is invalid.");
+        }
         if (!window.confirm(
           "Import \"" + incoming.title +
           "\" as a separate, paused story? Your existing stories will not be replaced."

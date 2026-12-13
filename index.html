@@ -727,11 +727,20 @@ input, textarea, select {
         var row = Math.floor(idx / columns);
         var w = img.naturalWidth / columns;
         var h = img.naturalHeight / rows;
+        // Crop each portrait to a square WITHOUT stretching it. Grid 1 cells
+        // are taller than they are wide, so trim a little from the lower body
+        // while keeping the face near the upper third of the avatar.
+        var side = Math.min(w, h);
+        var sx = col * w + (w - side) / 2;
+        var sy = row * h + Math.max(0, Math.min(h - side, h * 0.06));
         var c = document.createElement("canvas");
-        c.width = 240;
-        c.height = 240;
-        c.getContext("2d").drawImage(img, col * w, row * h, w, h, 0, 0, 240, 240);
-        croppedGridCache[key] = c.toDataURL("image/jpeg", 0.9);
+        c.width = 512;
+        c.height = 512;
+        var ctx = c.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, 512, 512);
+        croppedGridCache[key] = c.toDataURL("image/jpeg", 0.94);
         renderPhoneApp();
         renderSideTab();
       } catch (e) {
@@ -802,7 +811,7 @@ input, textarea, select {
       var featuredPortrait = CAST.find(function(c) { return c.id === "deijah"; }) || CAST[CAST.length - 1];
       el.innerHTML = '<div class="card"><strong>Two 3×3 Grids + Featured Portrait</strong>' +
         '<p class="meta" style="margin:4px 0 10px;">Auto-loads <code>./grid-1.jpeg</code> and <code>./grid-2.jpeg</code> from your repo, or upload custom overrides below.</p>' +
-        '<div class="grid-2"><div class="card" style="margin-bottom:0;"><strong>Grid 1 (3×3)</strong><input type="file" accept="image/*" onchange="uploadAsset(event, \'grid1Src\')" style="margin-top:6px;margin-bottom:0;" /></div>' +
+        '<div class="grid-2"><div class="card" style="margin-bottom:0;"><strong>Grid 1 (5×2)</strong><input type="file" accept="image/*" onchange="uploadAsset(event, \'grid1Src\')" style="margin-top:6px;margin-bottom:0;" /></div>' +
         '<div class="card" style="margin-bottom:0;"><strong>Grid 2 (3×3)</strong><input type="file" accept="image/*" onchange="uploadAsset(event, \'grid2Src\')" style="margin-top:6px;margin-bottom:0;" /></div></div>' +
         '<div class="card" style="margin-top:10px;margin-bottom:0;"><div class="row-flex">' + renderAvatarHtml(featuredPortrait, "avatar-lg") +
         '<div><strong>Featured Portrait</strong><div class="meta">' + escapeText(featuredPortrait.name) + '</div></div></div>' +

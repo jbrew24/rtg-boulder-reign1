@@ -1026,12 +1026,21 @@ input, textarea, select {
   window.toggleStoryStatus = function(id) {
     var target = (state.storyLibrary || []).find(function(x) { return x.id === id; });
     if (!target) return;
-    if (target.id === state.activeStoryId) {
-      target.status = "active";
-      state.storyStatus = "active";
+
+    // The selected story can be paused without deleting or unloading its data.
+    // Resuming a different paused story activates it and restores its snapshot.
+    if (target.id !== state.activeStoryId) {
+      if (target.status === "paused") {
+        window.activateStory(id);
+        return;
+      }
+      target.status = "paused";
     } else {
-      target.status = target.status === "paused" ? "saved" : "paused";
+      target.status = target.status === "paused" ? "active" : "paused";
+      state.storyStatus = target.status;
+      target.updatedAt = new Date().toISOString();
     }
+
     saveState();
     renderPhoneApp();
   };
@@ -1109,7 +1118,7 @@ input, textarea, select {
           var active = st.id === state.activeStoryId;
           return '<div class="card"><div class="card-top"><div><strong>' + escapeText(st.title) + '</strong><div class="meta">' + escapeText(st.sport) + ' • ' + escapeText(st.stage) + '</div></div><span class="gold-badge">' + escapeText(st.status || 'paused') + '</span></div>' +
             '<div class="meta">' + escapeText(st.schoolTeam || 'Team not set') + ' • ' + escapeText(st.position || 'Position not set') + ' • ' + escapeText(st.jersey || '') + '</div>' +
-            (active ? '<button class="btn btn-gold btn-sm" disabled>Currently Active</button>' : '<button class="btn btn-gold btn-sm" onclick="activateStory(\'' + escapeAttr(st.id) + '\')">Switch to Story</button>') +
+            (active ? '<button class="btn btn-gold btn-sm" disabled>Current Story</button>' : '<button class="btn btn-gold btn-sm" onclick="activateStory(\'' + escapeAttr(st.id) + '\')">Switch to Story</button>') +
             '<button class="btn btn-sm" style="margin-left:6px;" onclick="toggleStoryStatus(\'' + escapeAttr(st.id) + '\')">' + (st.status === 'paused' ? 'Resume' : 'Pause') + '</button></div>';
         }).join("") +
         '<div class="card"><strong>Create a New Story</strong><p class="meta">Start a separate career without replacing Boulder Reign.</p>' +

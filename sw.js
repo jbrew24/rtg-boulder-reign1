@@ -1,8 +1,9 @@
-const CACHE_NAME = "lowtech-j88-shell-v8-glass";
+const CACHE_NAME = "lowtech-j88-shell-v8-lockscreen";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./glass.css",
+  "./lockscreen.css",
+  "./lockscreen.js",
   "./manifest.webmanifest",
   "./grid-1.jpeg",
   "./grid-2.jpeg",
@@ -19,7 +20,6 @@ self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
   self.skipWaiting();
 });
-
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys => Promise.all(
@@ -29,7 +29,6 @@ self.addEventListener("activate", event => {
   );
   self.clients.claim();
 });
-
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;

@@ -1,0 +1,45 @@
+/* LowTech J88 — in-app lock screen, milestone 1 */
+.phone-screen { position: relative; }
+.j88-lockscreen {
+  position: absolute; inset: 0; z-index: 10000; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 58px 20px 28px; color: #f5f8ff;
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(51,151,235,.34), transparent 42%),
+    radial-gradient(ellipse at 86% 76%, rgba(211,176,100,.20), transparent 38%),
+    linear-gradient(160deg, rgba(5,12,24,.90), rgba(3,7,15,.97));
+  border-radius: inherit; isolation: isolate;
+  animation: j88LockIn .45s ease both;
+}
+.j88-lockscreen::before {
+  content: ""; position: absolute; inset: 0; z-index: -2;
+  background-image: url("./grid-1.jpeg"); background-repeat: no-repeat;
+  background-size: 500% 200%; background-position: 0 0;
+  opacity: .22; filter: saturate(.82) contrast(1.08);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.72) 46%, transparent 90%);
+}
+.j88-lockscreen::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(115deg, transparent 15%, rgba(255,255,255,.075) 42%, transparent 57%),
+              linear-gradient(180deg, rgba(5,10,19,.06), rgba(4,8,16,.72));
+}
+.j88-lock-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.j88-lock-brand { color:#e3c982; font-size:10px; font-weight:800; letter-spacing:.24em; }
+.j88-lock-status { color:rgba(235,244,255,.78); font-size:10px; letter-spacing:.08em; }
+.j88-lock-center { text-align:center; margin-top:auto; margin-bottom:auto; padding:22px 0; }
+.j88-lock-time { font-size:clamp(58px, 15vw, 82px); line-height:.98; font-weight:300; letter-spacing:-.065em; font-variant-numeric:tabular-nums; text-shadow:0 8px 34px rgba(0,0,0,.45); }
+.j88-lock-date { margin-top:10px; color:rgba(235,243,255,.88); font-size:13px; font-weight:500; letter-spacing:.035em; }
+.j88-lock-story { display:inline-flex; max-width:100%; margin-top:25px; padding:9px 14px; border:1px solid rgba(199,224,255,.26); border-radius:999px; background:rgba(12,27,46,.44); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 10px 30px rgba(0,0,0,.18); color:#e7d39e; font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.j88-lock-notice { width:100%; padding:13px 14px; border:1px solid rgba(198,224,255,.20); border-radius:18px; background:linear-gradient(145deg,rgba(39,66,96,.48),rgba(10,20,35,.60)); backdrop-filter:blur(20px) saturate(135%); -webkit-backdrop-filter:blur(20px) saturate(135%); box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 14px 30px rgba(0,0,0,.20); }
+.j88-lock-notice-label { color:#9fcfff; font-size:9px; font-weight:800; letter-spacing:.17em; text-transform:uppercase; }
+.j88-lock-notice-main { margin-top:5px; font-size:13px; font-weight:650; }
+.j88-lock-notice-sub { margin-top:3px; color:rgba(222,233,247,.68); font-size:11px; line-height:1.4; }
+.j88-lock-bottom { text-align:center; padding-top:24px; }
+.j88-lock-unlock { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-width:168px; padding:12px 20px; border:1px solid rgba(220,199,143,.62); border-radius:999px; background:linear-gradient(135deg,rgba(226,204,146,.96),rgba(177,145,77,.96)); color:#101522; font:inherit; font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; cursor:pointer; box-shadow:0 0 24px rgba(69,163,255,.20),0 10px 28px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.6); transition:transform .2s ease,box-shadow .2s ease; }
+.j88-lock-unlock:hover { transform:translateY(-2px); box-shadow:0 0 32px rgba(69,163,255,.30),0 12px 30px rgba(0,0,0,.32); }
+.j88-lock-hint { margin-top:12px; color:rgba(224,235,249,.65); font-size:9px; letter-spacing:.12em; text-transform:uppercase; }
+.j88-lock-hide { display:none !important; }
+.j88-lock-button { margin-left:5px; }
+@keyframes j88LockIn { from { opacity:0; transform:scale(1.012); } to { opacity:1; transform:scale(1); } }
+@media (max-width:520px) { .j88-lockscreen { padding:52px 17px 24px; } .j88-lock-time { font-size:68px; } }
+@media (prefers-reduced-motion:reduce) { .j88-lockscreen { animation:none; } .j88-lock-unlock { transition:none; } }

@@ -1083,6 +1083,137 @@ input, textarea, select {
     renderPhoneApp();
   };
 
+  window.exportStory = function(id) {
+    if (id === state.activeStoryId) saveActiveStorySnapshot();
+
+    var story = (state.storyLibrary || []).find(function(item) {
+      return item.id === id;
+    });
+
+    if (!story || !story.snapshot) {
+      alert("This story does not have a saved snapshot to export.");
+      return;
+    }
+
+    var packageData = {
+      format: "lowtech-j88-story",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      story: cloneData(story)
+    };
+
+    var blob = new Blob(
+      [JSON.stringify(packageData, null, 2)],
+      { type: "application/json" }
+    );
+
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = "J88-Story-" +
+      String(story.title || "Career").replace(/[^a-z0-9-_]/gi, "-") +
+      ".json";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function() {
+  URL.revokeObjectURL(url);
+}, 1000);
+
+  window.importStoryFile = function(input) {
+    var file = input.files && input.files[0];
+    if (!file) return;
+
+    if (file.size > 20 * 1024 * 1024) {
+      alert("This story file is too large to import.");
+      input.value = "";
+      return;
+    }
+
+    var reader = new FileReader();
+
+    reader.onload = function() {
+      try {
+        var data = JSON.parse(reader.result);
+
+        if (
+          !data ||
+          data.format !== "lowtech-j88-story" ||
+          data.version !== 1 ||
+          !data.story ||
+          typeof data.story !== "object"
+        ) {
+          throw new Error("This is not a supported J88 Story Transfer file.");
+        }
+
+        var incoming = data.story;
+
+        if (
+          !incoming.id ||
+          !incoming.title ||
+          !incoming.snapshot ||
+          typeof incoming.snapshot !== "object" ||
+          Array.isArray(incoming.snapshot)
+        ) {
+          throw new Error("The story file is missing required career data.");
+        }
+
+        if (
+          !incoming.snapshot.threads ||
+          typeof incoming.snapshot.threads !== "object" ||
+          Array.isArray(incoming.snapshot.threads)
+        ) {
+
+        if (!window.confirm(
+          "Import \"" + incoming.title +
+          "\" as a separate, paused story? Your existing stories will not be replaced."
+        )) {
+          return;
+        }
+
+        saveActiveStorySnapshot();
+
+        var imported = cloneData(incoming);
+        var originalId = String(imported.id);
+
+        var duplicate = (state.storyLibrary || []).some(function(item) {
+          return String(item.id) === originalId;
+        });
+
+        if (duplicate) {
+          imported.id = "imported-" + Date.now();
+        }
+
+        imported.status = "paused";
+        imported.updatedAt = new Date().toISOString();
+
+        state.storyLibrary = state.storyLibrary || [];
+        state.storyLibrary.unshift(imported);
+
+        saveState();
+        renderPhoneApp();
+
+        alert(
+          "Story imported successfully as a paused career. " +
+          "Your existing stories were preserved."
+        );
+
+      } catch (err) {
+        alert("Could not import story: " + err.message);
+      } finally {
+        input.value = "";
+      }
+    };
+
+    reader.onerror = function() {
+      alert("The story file could not be read.");
+      input.value = "";
+    };
+
+    reader.readAsText(file);
+  };
+
   window.createStory = function() {
     var titleEl = document.getElementById("newStoryTitle");
     var sportEl = document.getElementById("newStorySport");
@@ -1155,13 +1286,14 @@ input, textarea, select {
     } else if (app === "stories") {
       var stories = state.storyLibrary || [];
       body.innerHTML =
-        '<div class="card"><div class="card-top"><strong>My Sports Stories</strong><span class="gold-badge">' + stories.length + ' saved</span></div><p class="meta">Each career is its own universe. Switching stories preserves its messages, posts, profile details and progress.</p></div>' +
+        '<div class="card"><div class="card-top"><strong>My Sports Stories</strong><span class="gold-badge">' + stories.length + ' saved</span></div><p class="meta">Each career is its own universe. Switching stories preserves its messages, posts, profile details and progress.</p><div style="margin-top:12px;"><input id="storyImportFile" type="file" accept=".json,application/json" style="display:none;" onchange="importStoryFile(this)" /><button class="btn btn-gold btn-sm" onclick="document.getElementById(\'storyImportFile\').click()">Import Story</button></div></div>' +
         stories.map(function(st) {
           var active = st.id === state.activeStoryId;
           return '<div class="card"><div class="card-top"><div><strong>' + escapeText(st.title) + '</strong><div class="meta">' + escapeText(st.sport) + ' • ' + escapeText(st.stage) + '</div></div><span class="gold-badge">' + escapeText(st.status || 'paused') + '</span></div>' +
             '<div class="meta">' + escapeText(st.schoolTeam || 'Team not set') + ' • ' + escapeText(st.position || 'Position not set') + ' • ' + escapeText(st.jersey || '') + '</div>' +
             (active ? '<button class="btn btn-gold btn-sm" disabled>Current Story</button>' : '<button class="btn btn-gold btn-sm" onclick="activateStory(\'' + escapeAttr(st.id) + '\')">Switch to Story</button>') +
-            '<button class="btn btn-sm" style="margin-left:6px;" onclick="toggleStoryStatus(\'' + escapeAttr(st.id) + '\')">' + (st.status === 'paused' ? 'Resume' : 'Pause') + '</button></div>';
+            '<button class="btn btn-sm" style="margin-left:6px;" onclick="toggleStoryStatus(\'' + escapeAttr(st.id) + '\')">' + (st.status === 'paused' ? 'Resume' : 'Pause') + '</button>' +
+'<button class="btn btn-sm" style="margin-left:6px;" onclick="exportStory(\'' + escapeAttr(st.id) + '\')">Export Story</button></div>';
         }).join("") +
         '<div class="card"><strong>Create a New Story</strong><p class="meta">Start a separate career without replacing Boulder Reign.</p>' +
         '<input id="newStoryTitle" placeholder="Story title (e.g. The Next Chapter)" />' +

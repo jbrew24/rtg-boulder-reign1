@@ -1,9 +1,10 @@
-const CACHE_NAME = "lowtech-j88-shell-v8-lockscreen";
+const CACHE_NAME = "lowtech-j88-shell-v9-story-clock";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./lockscreen.css",
   "./lockscreen.js",
+  "./story-clock.js",
   "./manifest.webmanifest",
   "./grid-1.jpeg",
   "./grid-2.jpeg",

@@ -557,6 +557,8 @@ input, textarea, select {
   </div>
 </div>
 
+<script src="./story-clock.js"></script>
+
 <script>
 (function() {
   window.addEventListener("error", function(e) {
@@ -659,10 +661,29 @@ input, textarea, select {
   var synthTimer = null;
   var isPlayingAudio = false;
 
+  function createFreshState() {
+    var fresh = cloneData(DEFAULT_STATE);
+    var now = new Date();
+    fresh.storyLibrary = [{
+      id: fresh.activeStoryId,
+      title: fresh.storyTitle,
+      sport: fresh.sport,
+      stage: fresh.careerStage,
+      schoolTeam: fresh.schoolTeam,
+      jersey: fresh.jersey,
+      position: fresh.position,
+      status: "active",
+      updatedAt: now.toISOString(),
+      snapshot: null
+    }];
+    J88StoryClock.ensure(fresh.storyLibrary[0], { now: now, paused: false });
+    return fresh;
+  }
+
   function loadState() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return cloneData(DEFAULT_STATE);
+      if (!raw) return createFreshState();
       var saved = Object.assign(cloneData(DEFAULT_STATE), JSON.parse(raw) || {});
       var validIds = CAST.map(function(c) { return c.id; });
       Object.keys(saved.threads || {}).forEach(function(id) {
@@ -683,9 +704,20 @@ input, textarea, select {
       if (!saved.storyLibrary.some(function(x) { return x.id === saved.activeStoryId; })) {
         saved.storyLibrary.unshift({ id: saved.activeStoryId, title: saved.storyTitle, sport: saved.sport, stage: saved.careerStage, schoolTeam: saved.schoolTeam, jersey: saved.jersey, position: saved.position, status: saved.storyStatus, updatedAt: new Date().toISOString(), snapshot: null });
       }
+      var migrationNow = new Date();
+      saved.storyLibrary.forEach(function(story) {
+        if (!story.status) story.status = story.id === saved.activeStoryId ? saved.storyStatus : "paused";
+        J88StoryClock.ensure(story, { now: migrationNow, paused: story.status !== "active" });
+      });
+      var activeStory = saved.storyLibrary.find(function(x) { return x.id === saved.activeStoryId; });
+      if (activeStory) {
+        activeStory.status = saved.storyStatus;
+        if (saved.storyStatus === "paused") J88StoryClock.pause(activeStory, migrationNow);
+        else J88StoryClock.ensure(activeStory, { now: migrationNow, paused: false });
+      }
       return saved;
     } catch (e) {
-      return cloneData(DEFAULT_STATE);
+      return createFreshState();
     }
   }
 
@@ -695,6 +727,12 @@ input, textarea, select {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {}
   }
+
+  // Checkpoint the active story clock once per minute while J88 is open.
+  // This is not a background simulation; elapsed time is reconciled on the next launch.
+  window.setInterval(function() {
+    if (state && state.activeStoryId && state.storyStatus === "active") saveState();
+  }, 60000);
 
   function escapeText(str) {
     return String(str == null ? "" : str)
@@ -1036,6 +1074,8 @@ input, textarea, select {
     story.jersey = state.jersey;
     story.position = state.position;
     story.status = state.storyStatus || "active";
+    if (!story.clock) J88StoryClock.ensure(story, { paused: story.status !== "active" });
+    J88StoryClock.advance(story, new Date());
     story.snapshot = storySnapshot();
     story.updatedAt = new Date().toISOString();
   }
@@ -1044,6 +1084,12 @@ input, textarea, select {
     saveActiveStorySnapshot();
     var target = (state.storyLibrary || []).find(function(x) { return x.id === id; });
     if (!target) return;
+    var activationNow = new Date();
+    state.storyLibrary.forEach(function(st) {
+      if (st.id !== id && st.status === "active") J88StoryClock.pause(st, activationNow);
+    });
+    if (!target.clock) J88StoryClock.ensure(target, { now: activationNow, paused: true });
+    J88StoryClock.resume(target, activationNow);
     state.activeStoryId = target.id;
     state.storyTitle = target.title;
     state.sport = target.sport;
@@ -1072,11 +1118,16 @@ input, textarea, select {
         window.activateStory(id);
         return;
       }
-      target.status = "paused";
+      J88StoryClock.pause(target, new Date());
     } else {
-      target.status = target.status === "paused" ? "active" : "paused";
+      var statusNow = new Date();
+      if (target.status === "paused") {
+        J88StoryClock.resume(target, statusNow);
+      } else {
+        J88StoryClock.pause(target, statusNow);
+      }
       state.storyStatus = target.status;
-      target.updatedAt = new Date().toISOString();
+      target.updatedAt = statusNow.toISOString();
     }
 
     saveState();
@@ -1190,6 +1241,8 @@ input, textarea, select {
 
         imported.status = "paused";
         imported.updatedAt = new Date().toISOString();
+        J88StoryClock.ensure(imported, { now: new Date(), paused: true });
+        J88StoryClock.pause(imported, new Date());
 
         state.storyLibrary = state.storyLibrary || [];
         state.storyLibrary.unshift(imported);
@@ -1247,8 +1300,10 @@ input, textarea, select {
     state.week = initialSchedule.week;
     state.opponent = initialSchedule.opponent;
     state.playerBio = "Jason Broussard " + jersey + " — " + position + " • " + team + ".";
-    state.storyLibrary.forEach(function(st) { if (st.status === "active") st.status = "paused"; });
-    state.storyLibrary.unshift({ id: id, title: title, sport: sport, stage: stage, schoolTeam: team, jersey: jersey, position: position, status: "active", updatedAt: new Date().toISOString(), snapshot: storySnapshot() });
+    state.storyLibrary.forEach(function(st) { if (st.status === "active") J88StoryClock.pause(st, new Date()); });
+    var newStory = { id: id, title: title, sport: sport, stage: stage, schoolTeam: team, jersey: jersey, position: position, status: "active", updatedAt: new Date().toISOString(), snapshot: storySnapshot() };
+    J88StoryClock.ensure(newStory, { now: new Date(), paused: false });
+    state.storyLibrary.unshift(newStory);
     state.activeApp = "home";
     saveState();
     openApp("home");

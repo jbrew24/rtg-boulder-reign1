@@ -1,0 +1,30 @@
+LOWTECH J88 — STORY CLOCK V1.0
+
+PURPOSE
+Each story owns its own clock metadata. The clock is independent of the phone's lock-screen clock and does not generate story activity.
+
+CLOCK RULES
+- Active story: story time advances at a 1:1 rate with elapsed real-world time.
+- J88 open: the active story clock is checkpointed every 60 seconds and during normal saves.
+- J88 closed: no background simulation runs. On the next launch, elapsed time since the last checkpoint is reconciled.
+- Paused story: story time is frozen. Time spent paused is excluded when the story resumes.
+- Story switching: the outgoing active story is checkpointed and paused; the selected story resumes from its own saved time.
+- Imported story: imported as paused. Existing clock time is preserved when present; legacy imports receive a clock when imported.
+
+CLOCK METADATA
+- version: schema version.
+- currentTime: current in-universe timestamp (ISO 8601).
+- lastRealTime: last real-world checkpoint (ISO 8601).
+- initializedAt: first clock initialization timestamp.
+- lastAdvancedAt: most recent time the story clock advanced.
+- totalElapsedMs: accumulated active elapsed milliseconds.
+- isPaused: whether this story clock is frozen.
+
+COMPATIBILITY
+- Existing localStorage key is unchanged: rtg_boulder_reign1_state_v6.
+- Existing story snapshots are not rewritten to include clock data; clock metadata lives on the story-library record.
+- Story transfer format remains version 1; clock metadata is an optional property on the exported story record.
+- Existing legacy stories are migrated on load without clearing browser data.
+
+SCOPE LIMIT
+This release establishes timekeeping only. Daily Timeline entries, character schedules, activity generation, and notification delivery are separate future milestones.

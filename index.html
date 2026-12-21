@@ -1187,6 +1187,7 @@ input, textarea, select {
   };
 
   window.resetState = function() {
+    if (blockRecoveryMutation("Resetting the app")) return;
     if (!window.confirm("Reset the phone to its default state? J88 will first preserve the currently saved data as a safety copy.")) return;
     if (!createSafetySnapshot()) {
       alert("Reset cancelled. J88 could not create a safety copy, so your existing saved data was left untouched. " + lastSaveError);
@@ -1325,6 +1326,7 @@ input, textarea, select {
   };
 
   window.exportStory = function(id) {
+    if (blockRecoveryMutation("Exporting a story")) return;
     if (id === state.activeStoryId) saveActiveStorySnapshot();
 
     var story = (state.storyLibrary || []).find(function(item) {

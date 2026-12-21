@@ -701,10 +701,43 @@ input, textarea, select {
         throw new Error("A saved message thread is invalid: " + id);
       }
     });
+    function validateSnapshot(snapshot, label) {
+      if (snapshot === undefined || snapshot === null) return;
+      if (typeof snapshot !== "object" || Array.isArray(snapshot)) {
+        throw new Error(label + " snapshot is invalid.");
+      }
+      if (snapshot.threads !== undefined) {
+        if (!snapshot.threads || typeof snapshot.threads !== "object" || Array.isArray(snapshot.threads)) {
+          throw new Error(label + " message data is invalid.");
+        }
+        Object.keys(snapshot.threads).forEach(function(id) {
+          if (!Array.isArray(snapshot.threads[id])) {
+            throw new Error(label + " contains an invalid message thread: " + id);
+          }
+        });
+      }
+      ["nexusPosts", "snapvibePosts", "shimmerSnaps", "pulsoraTracks", "blackbookNotes"].forEach(function(key) {
+        if (snapshot[key] !== undefined && !Array.isArray(snapshot[key])) {
+          throw new Error(label + " contains invalid " + key + " data.");
+        }
+      });
+    }
+    Object.keys(saved.threads).forEach(function(id) {
+      saved.threads[id].forEach(function(message, index) {
+        if (!message || typeof message !== "object" || Array.isArray(message)) {
+          throw new Error("A saved message is invalid in thread " + id + " at position " + (index + 1) + ".");
+        }
+      });
+    });
     if (Array.isArray(saved.storyLibrary)) {
       saved.storyLibrary.forEach(function(story, index) {
         if (!story || typeof story !== "object" || Array.isArray(story) || !story.id) {
           throw new Error("A saved story record is invalid at position " + (index + 1) + ".");
+        }
+        if (story.snapshot !== undefined) validateSnapshot(story.snapshot, "Story " + story.id);
+        if (story.clock !== undefined && story.clock !== null &&
+            (typeof story.clock !== "object" || Array.isArray(story.clock))) {
+          throw new Error("Story " + story.id + " has invalid clock data.");
         }
       });
     }
@@ -779,6 +812,12 @@ input, textarea, select {
       lastSaveError = e && e.message ? e.message : "Browser storage is unavailable.";
       return false;
     }
+  }
+
+  function blockRecoveryMutation(action) {
+    if (!storageRecovery) return false;
+    alert(action + " is unavailable while saved data is in recovery mode. Export the original data or restore a known-good backup first.");
+    return true;
   }
 
   function createSafetySnapshot() {
@@ -961,6 +1000,7 @@ input, textarea, select {
   }
 
   window.toggleLayoutMode = function() {
+    if (blockRecoveryMutation("Layout changes")) return;
     state.layoutMode = state.layoutMode === "single" ? "split" : "single";
     saveState();
     applyLayoutMode();
@@ -987,7 +1027,9 @@ input, textarea, select {
     var el = document.getElementById("sideTabContent");
     if (!el) return;
     if (activeSideTab === "ai") {
-      var key = localStorage.getItem(API_KEY_STORAGE) || "";
+      var key = "";
+      try { key = localStorage.getItem(API_KEY_STORAGE) || ""; }
+      catch (storageError) { key = ""; }
       el.innerHTML = '<div class="card"><strong>PERSONA ENGINE</strong><p class="meta" style="margin:6px 0 10px;">This build uses built-in sample replies. Gemini is not connected yet. A key entered here is stored only in this browser and is not currently used to generate replies.</p>' +
         '<input type="password" id="geminiKeyInput" placeholder="AIzaSy... (Optional Gemini Key)" value="' + escapeAttr(key) + '" />' +
         '<button class="btn btn-gold" onclick="saveKey()">Save Key Locally</button></div>';
@@ -1026,11 +1068,19 @@ input, textarea, select {
   }
 
   window.saveKey = function() {
+    if (blockRecoveryMutation("Saving settings")) return;
     var inp = document.getElementById("geminiKeyInput");
-    if (inp) localStorage.setItem(API_KEY_STORAGE, inp.value.trim());
+    if (!inp) return;
+    try {
+      localStorage.setItem(API_KEY_STORAGE, inp.value.trim());
+      alert("Setting saved in this browser.");
+    } catch (e) {
+      alert("The browser could not save this setting: " + (e.message || "storage unavailable"));
+    }
   };
 
   window.uploadAsset = function(ev, field) {
+    if (blockRecoveryMutation("Uploading images")) { if (ev && ev.target) ev.target.value = ""; return; }
     var file = ev.target.files && ev.target.files[0];
     if (!file) return;
     var reader = new FileReader();
@@ -1054,6 +1104,7 @@ input, textarea, select {
   };
 
   window.saveBible = function() {
+    if (blockRecoveryMutation("Editing the Season Bible")) return;
     state.week = (document.getElementById("bibleWeek").value || "").trim() || DEFAULT_STATE.week;
     state.opponent = (document.getElementById("bibleOpponent").value || "").trim() || DEFAULT_STATE.opponent;
     saveState();
@@ -1203,6 +1254,8 @@ input, textarea, select {
   }
 
   window.activateStory = function(id) {
+    if (blockRecoveryMutation("Switching stories")) return;
+    var previousState = cloneData(state);
     saveActiveStorySnapshot();
     var target = (state.storyLibrary || []).find(function(x) { return x.id === id; });
     if (!target) return;
@@ -1225,11 +1278,18 @@ input, textarea, select {
     target.status = "active";
     state.storyLibrary.forEach(function(st) { if (st.id !== id && st.status === "active") st.status = "paused"; });
     state.activeApp = "home";
-    saveState();
+    if (!saveState()) {
+      state = previousState;
+      alert("The story could not be switched because the change could not be saved. Your previous story has been restored. " + lastSaveError);
+      renderPhoneApp();
+      return;
+    }
     openApp("home");
   };
 
   window.toggleStoryStatus = function(id) {
+    if (blockRecoveryMutation("Changing story status")) return;
+    var previousState = cloneData(state);
     var target = (state.storyLibrary || []).find(function(x) { return x.id === id; });
     if (!target) return;
 
@@ -1252,7 +1312,10 @@ input, textarea, select {
       target.updatedAt = statusNow.toISOString();
     }
 
-    saveState();
+    if (!saveState()) {
+      state = previousState;
+      alert("The story status could not be saved. Your previous story state has been restored. " + lastSaveError);
+    }
     renderPhoneApp();
   };
 
@@ -1295,6 +1358,7 @@ input, textarea, select {
 }, 1000);
   };
   window.importStoryFile = function(input) {
+    if (blockRecoveryMutation("Importing a story")) { if (input) input.value = ""; return; }
     var file = input.files && input.files[0];
     if (!file) return;
 
@@ -1348,6 +1412,7 @@ input, textarea, select {
           return;
         }
 
+        var previousState = cloneData(state);
         saveActiveStorySnapshot();
 
         var imported = cloneData(incoming);
@@ -1369,7 +1434,10 @@ input, textarea, select {
         state.storyLibrary = state.storyLibrary || [];
         state.storyLibrary.unshift(imported);
 
-        saveState();
+        if (!saveState()) {
+          state = previousState;
+          throw new Error(lastSaveError || "The imported story could not be saved.");
+        }
         renderPhoneApp();
 
         alert(
@@ -1393,6 +1461,7 @@ input, textarea, select {
   };
 
   window.createStory = function() {
+    if (blockRecoveryMutation("Creating a story")) return;
     var titleEl = document.getElementById("newStoryTitle");
     var sportEl = document.getElementById("newStorySport");
     var stageEl = document.getElementById("newStoryStage");
@@ -1401,6 +1470,7 @@ input, textarea, select {
     var jerseyEl = document.getElementById("newStoryJersey");
     var title = titleEl && titleEl.value.trim();
     if (!title) { if (titleEl) { titleEl.focus(); titleEl.placeholder = "Please enter a story title"; } return; }
+    var previousState = cloneData(state);
     saveActiveStorySnapshot();
     var id = "story-" + Date.now();
     var sport = sportEl ? sportEl.value : "College Football";
@@ -1427,11 +1497,17 @@ input, textarea, select {
     J88StoryClock.ensure(newStory, { now: new Date(), paused: false });
     state.storyLibrary.unshift(newStory);
     state.activeApp = "home";
-    saveState();
+    if (!saveState()) {
+      state = previousState;
+      alert("The new story could not be saved. Your previous story state has been restored. " + lastSaveError);
+      renderPhoneApp();
+      return;
+    }
     openApp("home");
   };
 
   window.openContactThread = function(charId) {
+    if (blockRecoveryMutation("Starting a conversation")) return;
     if (!state.threads[charId]) {
       var c = CAST.find(function(x) { return x.id === charId; });
       state.threads[charId] = [{ sender: "npc", text: (c && c.samples && c.samples[0]) || "yo jay, what's good?" }];
@@ -1547,18 +1623,21 @@ input, textarea, select {
   }
 
   window.updateContactSearch = function(val) {
+    if (blockRecoveryMutation("Changing contact filters")) return;
     state.contactSearch = val;
     saveState();
     renderPhoneApp();
   };
 
   window.changeThread = function(id) {
+    if (blockRecoveryMutation("Switching message threads")) return;
     state.activeThreadId = id;
     saveState();
     renderPhoneApp();
   };
 
   window.sendMsg = function() {
+    if (blockRecoveryMutation("Sending messages")) return;
     var inp = document.getElementById("textInput");
     var text = inp && inp.value.trim();
     if (!text) return;
@@ -1574,6 +1653,7 @@ input, textarea, select {
   };
 
   window.postNexus = function() {
+    if (blockRecoveryMutation("Publishing Nexus posts")) return;
     var inp = document.getElementById("nexusInput");
     var text = inp && inp.value.trim();
     if (!text) return;

@@ -1,0 +1,24 @@
+LOWTECH J88 — DEVELOPMENT BUILD
+
+WHAT CHANGED IN THIS BUILD
+- Added the Story Clock V1.0 foundation in story-clock.js.
+- Each story now has its own clock metadata; active stories advance with elapsed real time.
+- Pausing a story freezes its story time. Resuming starts from the saved story time without counting the paused interval.
+- Existing story snapshots, messages, posts, and browser storage key are preserved.
+- Legacy stories receive clock metadata safely when loaded; imported stories remain paused.
+- Story Clock is a separate module and does not generate character activity or notifications.
+- Updated the service-worker cache to lowtech-j88-shell-v10-data-safety and added story-clock.js to the offline app shell.
+- Added Phase 1 data-safety protections: state validation, recovery mode for malformed saved data, exact raw-data export when readable, visible save warnings, and safety snapshots before reset/restore.
+
+UPLOAD
+1. Open the GitHub repository and select the development branch.
+2. Extract this ZIP.
+3. Upload the CONTENTS of the project folder to the repository root, keeping the icons folder and story-clock.js.
+4. Commit the changes to development only. Do not touch main.
+
+IMPORTANT
+- This is a replacement project snapshot. Existing story data remains in browser localStorage under the existing key.
+- Do not clear browser data or localStorage.
+- Keep story-clock.js beside index.html; the app needs both files.
+- After deployment, allow the service worker to refresh its cache. If an older installed PWA does not update, close and reopen it; do not delete saved browser data.
+- See PHASE-1-DATA-SAFETY-NOTES.txt for details and validation limitations.

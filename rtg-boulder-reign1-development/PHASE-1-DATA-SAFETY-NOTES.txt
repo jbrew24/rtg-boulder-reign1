@@ -1,0 +1,36 @@
+LOWTECH J88 — PHASE 1 DATA SAFETY UPDATE
+
+PURPOSE
+Protect existing browser-saved story data from silent replacement and make save failures visible.
+
+CHANGES
+- Saved state is checked for a valid top-level structure before it is accepted.
+- If saved JSON cannot be parsed or its essential structure is invalid, J88 enters a recovery state instead of silently replacing the saved data with a fresh state.
+- Automatic saves are paused while recovery is active.
+- When the original raw saved JSON is readable, the Save / JSON panel offers an exact raw-data export.
+- Normal backup restore validates the imported state before replacing current data.
+- Restore and reset first preserve the current saved data in a separate browser storage key:
+  rtg_boulder_reign1_recovery_backup_v1
+- If a restore/reset cannot be saved, the prior in-memory state and recovery status are restored.
+- Save failures are retained and shown as an in-app warning instead of being silently swallowed.
+- The service-worker cache name was advanced to lowtech-j88-shell-v10-data-safety so deployed clients request the updated app shell.
+
+IMPORTANT
+- The existing primary storage key remains unchanged:
+  rtg_boulder_reign1_state_v6
+- No existing saved data was changed by producing this source package.
+- The recovery backup key is a safety copy, not a replacement for exporting a JSON backup to a separate device or location.
+- If browser storage itself is inaccessible, J88 cannot guarantee that a local safety copy can be written. In that case reset/restore is blocked rather than proceeding without a safety snapshot.
+
+VALIDATION PERFORMED
+- JavaScript syntax checked for both inline scripts in index.html.
+- JavaScript syntax checked for lockscreen.js, story-clock.js, and sw.js.
+- ZIP archive integrity checked after packaging.
+
+NOT YET VERIFIED
+- Full interactive browser regression testing on desktop and Samsung mobile.
+- Live GitHub Pages deployment and installed-PWA update behavior.
+- End-to-end recovery using deliberately corrupted browser storage.
+
+DEPLOYMENT
+Upload the CONTENTS of this project folder to the repository root on the development branch only. Do not modify main. Keep story-clock.js beside index.html and retain the icons folder and image assets.

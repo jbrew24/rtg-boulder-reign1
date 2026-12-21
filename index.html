@@ -714,6 +714,11 @@ input, textarea, select {
           if (!Array.isArray(snapshot.threads[id])) {
             throw new Error(label + " contains an invalid message thread: " + id);
           }
+          snapshot.threads[id].forEach(function(message, index) {
+            if (!message || typeof message !== "object" || Array.isArray(message)) {
+              throw new Error(label + " has an invalid message in thread " + id + " at position " + (index + 1) + ".");
+            }
+          });
         });
       }
       ["nexusPosts", "snapvibePosts", "shimmerSnaps", "pulsoraTracks", "blackbookNotes"].forEach(function(key) {
@@ -1403,8 +1408,12 @@ input, textarea, select {
         ) {
           throw new Error("The story's message data is invalid.");
         }
+        validateStateShape({
+          threads: incoming.snapshot.threads,
+          nexusPosts: Array.isArray(incoming.snapshot.nexusPosts) ? incoming.snapshot.nexusPosts : [],
+          storyLibrary: [{ id: incoming.id, snapshot: incoming.snapshot }]
+        });
 
-        
         if (!window.confirm(
           "Import \"" + incoming.title +
           "\" as a separate, paused story? Your existing stories will not be replaced."

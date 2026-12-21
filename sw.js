@@ -1,4 +1,4 @@
-const CACHE_NAME = "lowtech-j88-shell-v9-story-clock";
+const CACHE_NAME = "lowtech-j88-shell-v10-data-safety";
 const APP_SHELL = [
   "./",
   "./index.html",

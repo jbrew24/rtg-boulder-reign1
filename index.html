@@ -574,7 +574,10 @@ input, textarea, select {
   }
 
   var STORAGE_KEY = "rtg_boulder_reign1_state_v6";
+  var RECOVERY_BACKUP_KEY = "rtg_boulder_reign1_recovery_backup_v1";
   var API_KEY_STORAGE = "rtg_boulder_reign1_gemini_key";
+  var storageRecovery = null;
+  var lastSaveError = "";
 
   var REPO_ASSETS = {
     grid1Src: "./grid-1.jpeg",
@@ -680,11 +683,51 @@ input, textarea, select {
     return fresh;
   }
 
+  function validateStateShape(saved) {
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
+      throw new Error("Saved data is not a valid J88 state object.");
+    }
+    if (!saved.threads || typeof saved.threads !== "object" || Array.isArray(saved.threads)) {
+      throw new Error("Saved message data is missing or invalid.");
+    }
+    if (!Array.isArray(saved.nexusPosts)) {
+      throw new Error("Saved Nexus posts are missing or invalid.");
+    }
+    if (saved.storyLibrary !== undefined && !Array.isArray(saved.storyLibrary)) {
+      throw new Error("Saved story library is invalid.");
+    }
+    Object.keys(saved.threads).forEach(function(id) {
+      if (!Array.isArray(saved.threads[id])) {
+        throw new Error("A saved message thread is invalid: " + id);
+      }
+    });
+    if (Array.isArray(saved.storyLibrary)) {
+      saved.storyLibrary.forEach(function(story, index) {
+        if (!story || typeof story !== "object" || Array.isArray(story) || !story.id) {
+          throw new Error("A saved story record is invalid at position " + (index + 1) + ".");
+        }
+      });
+    }
+    return true;
+  }
+
   function loadState() {
+    var raw = null;
     try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return createFreshState();
-      var saved = Object.assign(cloneData(DEFAULT_STATE), JSON.parse(raw) || {});
+      raw = localStorage.getItem(STORAGE_KEY);
+    } catch (storageError) {
+      storageRecovery = {
+        reason: "Browser storage could not be read: " + (storageError.message || "storage unavailable"),
+        raw: null
+      };
+      return createFreshState();
+    }
+    if (!raw) return createFreshState();
+
+    try {
+      var parsed = JSON.parse(raw);
+      validateStateShape(parsed);
+      var saved = Object.assign(cloneData(DEFAULT_STATE), parsed);
       var validIds = CAST.map(function(c) { return c.id; });
       Object.keys(saved.threads || {}).forEach(function(id) {
         if (validIds.indexOf(id) === -1) delete saved.threads[id];
@@ -717,16 +760,58 @@ input, textarea, select {
       }
       return saved;
     } catch (e) {
+      storageRecovery = {
+        reason: e && e.message ? e.message : "Saved data could not be read.",
+        raw: raw
+      };
       return createFreshState();
     }
   }
 
   function saveState() {
+    if (storageRecovery) return false;
     try {
       if (state && state.storyLibrary && state.storyLibrary.length) saveActiveStorySnapshot();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {}
+      lastSaveError = "";
+      return true;
+    } catch (e) {
+      lastSaveError = e && e.message ? e.message : "Browser storage is unavailable.";
+      return false;
+    }
   }
+
+  function createSafetySnapshot() {
+    try {
+      if (storageRecovery && storageRecovery.raw === null) {
+        lastSaveError = "The original saved data could not be read, so a safe pre-change snapshot cannot be created.";
+        return false;
+      }
+      var currentRaw = storageRecovery ? storageRecovery.raw : localStorage.getItem(STORAGE_KEY);
+      if (currentRaw === null || currentRaw === undefined) currentRaw = JSON.stringify(state);
+      localStorage.setItem(RECOVERY_BACKUP_KEY, currentRaw);
+      return true;
+    } catch (e) {
+      lastSaveError = "Could not create a safety backup: " + (e.message || "storage unavailable");
+      return false;
+    }
+  }
+
+  window.exportRawRecoveryData = function() {
+    if (!storageRecovery || storageRecovery.raw === null) {
+      alert("The original saved data is not available to export from this browser session.");
+      return;
+    }
+    var blob = new Blob([storageRecovery.raw], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = "lowtech-j88-raw-recovery-" + new Date().toISOString().slice(0,10) + ".json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+  };
 
   // Checkpoint the active story clock once per minute while J88 is open.
   // This is not a background simulation; elapsed time is reconciled on the next launch.
@@ -926,7 +1011,10 @@ input, textarea, select {
           '<div><strong>' + escapeText(c.name) + '</strong><div class="handle">' + escapeText(c.handle) + '</div><div class="meta">' + escapeText(c.lane) + '</div></div></div></div>';
       }).join("");
     } else {
-      el.innerHTML = '<div class="card"><strong>Save & Backup</strong>' +
+      var storageStatus = storageRecovery
+        ? '<div class="card" style="border:1px solid #b87935;"><strong>Saved data needs recovery</strong><p class="meta">J88 could not safely load the existing saved data. Automatic saving is paused so the original data is not overwritten.</p><p class="meta">Reason: ' + escapeText(storageRecovery.reason) + '</p>' + (storageRecovery.raw !== null ? '<button class="btn btn-gold" onclick="exportRawRecoveryData()">Export Original Saved Data</button>' : '') + '</div>'
+        : (lastSaveError ? '<div class="card" style="border:1px solid #b87935;"><strong>Save warning</strong><p class="meta">Your latest changes may not be saved: ' + escapeText(lastSaveError) + '</p></div>' : '');
+      el.innerHTML = storageStatus + '<div class="card"><strong>Save & Backup</strong>' +
         '<p class="meta" style="margin:6px 0 10px;">Your phone saves automatically in this browser. Export a backup before clearing browser data or moving to another device.</p>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
         '<button class="btn btn-gold" onclick="exportBackup()">Export Backup</button>' +
@@ -973,6 +1061,10 @@ input, textarea, select {
   };
 
   window.exportBackup = function() {
+    if (storageRecovery) {
+      alert("J88 cannot create a normal backup from the temporary recovery screen. Use Export Original Saved Data to preserve the original file, or restore a known-good backup.");
+      return;
+    }
     var payload = {
       app: "LowTech J88 — Boulder Reign",
       version: 1,
@@ -993,41 +1085,71 @@ input, textarea, select {
   window.importBackup = function(ev) {
     var file = ev.target.files && ev.target.files[0];
     if (!file) return;
+    if (file.size > 30 * 1024 * 1024) {
+      alert("This backup is too large to restore safely.");
+      ev.target.value = "";
+      return;
+    }
     var reader = new FileReader();
     reader.onload = function() {
       try {
         var parsed = JSON.parse(reader.result);
         var imported = parsed && parsed.state ? parsed.state : parsed;
-        if (!imported || typeof imported !== "object" || !imported.threads || !Array.isArray(imported.nexusPosts)) {
-          throw new Error("This file does not look like a LowTech J88 backup.");
-        }
-        if (!window.confirm("Restore this backup? It will replace the phone data currently saved in this browser.")) return;
+        validateStateShape(imported);
+        if (!window.confirm("Restore this backup? J88 will first preserve the currently saved data as a safety copy.")) return;
+        if (!createSafetySnapshot()) throw new Error(lastSaveError || "Could not create a safety backup.");
+
+        var previousState = state;
+        var previousRecovery = storageRecovery;
         state = Object.assign(cloneData(DEFAULT_STATE), imported);
         var validIds = CAST.map(function(c) { return c.id; });
         Object.keys(state.threads || {}).forEach(function(id) {
           if (validIds.indexOf(id) === -1) delete state.threads[id];
         });
         if (!state.threads[state.activeThreadId]) state.activeThreadId = "shaun";
-        saveState();
+        storageRecovery = null;
+        if (!saveState()) {
+          state = previousState;
+          storageRecovery = previousRecovery;
+          throw new Error(lastSaveError || "The restored data could not be saved.");
+        }
         applyLayoutMode();
         openApp(state.activeApp || "home");
         renderSideTab();
-        alert("Backup restored successfully.");
+        alert("Backup restored successfully. A safety copy of the previous data was preserved in this browser.");
       } catch (err) {
         alert("Could not restore backup: " + err.message);
       } finally {
         ev.target.value = "";
       }
     };
+    reader.onerror = function() {
+      alert("The backup file could not be read.");
+      ev.target.value = "";
+    };
     reader.readAsText(file);
   };
 
   window.resetState = function() {
-    if (!window.confirm("Reset the phone to its default state? This will replace the saved phone data in this browser. Export a backup first if you want to keep it.")) return;
-    state = cloneData(DEFAULT_STATE);
-    saveState();
+    if (!window.confirm("Reset the phone to its default state? J88 will first preserve the currently saved data as a safety copy.")) return;
+    if (!createSafetySnapshot()) {
+      alert("Reset cancelled. J88 could not create a safety copy, so your existing saved data was left untouched. " + lastSaveError);
+      return;
+    }
+    var previousState = state;
+    var previousRecovery = storageRecovery;
+    state = createFreshState();
+    storageRecovery = null;
+    if (!saveState()) {
+      state = previousState;
+      storageRecovery = previousRecovery;
+      alert("Reset could not be saved. Your previous in-memory state was restored. " + lastSaveError);
+      renderSideTab();
+      return;
+    }
     applyLayoutMode();
     openApp("home");
+    renderSideTab();
   };
 
   window.openApp = function(appName) {
@@ -1416,6 +1538,11 @@ input, textarea, select {
       body.innerHTML = state.blackbookNotes.map(function(n) {
         return '<div class="card"><div class="card-top"><strong>' + escapeText(n.title) + '</strong><span class="gold-badge">' + escapeText(n.category) + '</span></div><div class="body-text">' + escapeText(n.detail) + '</div></div>';
       }).join("");
+    }
+    if (storageRecovery) {
+      body.insertAdjacentHTML("afterbegin", '<div class="card" style="border:1px solid #b87935;"><strong>Saved data needs attention</strong><p class="meta">Automatic saving is paused to protect the original saved data. Open Save / JSON in the side panel to export the original data or restore a backup.</p></div>');
+    } else if (lastSaveError) {
+      body.insertAdjacentHTML("afterbegin", '<div class="card" style="border:1px solid #b87935;"><strong>Save warning</strong><p class="meta">Your latest changes may not be saved. Open Save / JSON for details.</p></div>');
     }
   }
 

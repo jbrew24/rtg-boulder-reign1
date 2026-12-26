@@ -1,10 +1,13 @@
-const CACHE_NAME = "lowtech-j88-shell-v10-data-safety";
+const CACHE_NAME = "lowtech-j88-shell-v11-story-engine";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./lockscreen.css",
   "./lockscreen.js",
   "./story-clock.js",
+  "./story-engine.js",
+  "./story-engine-starter.js",
+  "./story-engine-adapter.js",
   "./manifest.webmanifest",
   "./grid-1.jpeg",
   "./grid-2.jpeg",

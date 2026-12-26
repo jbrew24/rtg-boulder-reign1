@@ -1712,10 +1712,19 @@ input, textarea, select {
   renderSideTab();
   openApp(state.activeApp || "home");
   probeRepoAssets();
+    window.J88StoryHost = {
+    getState: function () { return state; },
+    saveState: function () { return saveState(); },
+    isRecoveryMode: function () { return !!storageRecovery; },
+    render: function () { renderPhoneApp(); }
+  };
 })();
 </script>
 
+<script src="./story-engine.js"></script>
+<script src="./story-engine-starter.js"></script>
 <script src="./lockscreen.js"></script>
+<script src="./story-engine-adapter.js"></script>
 
 <script>
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {

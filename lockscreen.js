@@ -22,13 +22,15 @@
     if (storyNode) storyNode.textContent = story.title + "  •  " + story.detail;
   }
   function unlock() {
-    if (!overlay) return;
+    if (!overlay || !locked) return;
     locked = false;
     overlay.classList.add("j88-lock-hide");
     if (lockButton) lockButton.textContent = "Lock";
+    window.dispatchEvent(new Event("j88:session-start"));
   }
   function lock() {
-    if (!overlay) return;
+    if (!overlay || locked) return;
+    window.dispatchEvent(new Event("j88:session-end"));
     locked = true;
     updateClock();
     overlay.classList.remove("j88-lock-hide");
